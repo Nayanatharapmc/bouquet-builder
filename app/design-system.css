@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fbf6f0;
+  --cream-deep: #f2e8dd;
+  --paper: #fffdfa;
+  --ink: #222b1d;
+  --muted: #77756b;
+  --line: #e8ded4;
+  --pink: #d98f91;
+  --pink-pale: #f4d6d3;
+  --burgundy: #9f4352;
+  --sage: #4e634a;
+  --sage-pale: #e8ede4;
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-dusty-pink: var(--pink);
+  --color-burgundy: var(--burgundy);
+  --color-sage: var(--sage);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-editorial);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; }
+::selection { background: var(--pink-pale); color: var(--ink); }
+
+.site-header { height: 78px; padding: 0 clamp(22px, 7.2vw, 112px); display: flex; align-items: center; gap: clamp(24px, 4vw, 62px); background: rgba(255,253,250,.94); border-bottom: 1px solid rgba(83,65,52,.08); position: relative; z-index: 3; }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand__mark { color: #bc5b5a; font-size: 43px; line-height: .8; font-family: var(--font-editorial); }
+.brand__name { font: 700 22px/.9 var(--font-editorial); letter-spacing: -.8px; }
+.main-nav { display: flex; align-items: center; gap: 8px; flex: 1; }
+.main-nav a { padding: 10px 16px; border-radius: 8px; white-space: nowrap; font-size: 14px; transition: background .2s ease; }
+.main-nav a:hover, .main-nav__active { background: var(--cream-deep); }
+.header-actions { display: flex; align-items: center; gap: 20px; }
+.icon-button { position: relative; font-size: 25px; line-height: 1; }
+.icon-button--bag span { position: absolute; top: -9px; right: -11px; background: var(--burgundy); color: white; font: 11px var(--font-body); border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; }
+.mobile-build { display: none; }
+
+.hero { position: relative; min-height: 470px; overflow: hidden; background: #eee2d7; display: flex; align-items: center; padding: 54px clamp(26px, 9.5vw, 148px); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(246,238,230,.96) 0%, rgba(246,238,230,.91) 34%, rgba(246,238,230,.30) 57%, rgba(246,238,230,0) 78%); pointer-events: none; }
+.hero__photo { position: absolute; z-index: 0; inset: 0 0 0 37%; background: url("/flowers/hero-bouquet.png") center 52% / cover no-repeat; }
+.hero__content { position: relative; z-index: 2; max-width: 555px; }
+.eyebrow { display: block; color: var(--burgundy); font-size: 10px; letter-spacing: .2em; font-weight: 700; }
+.eyebrow__line { display: inline-block; width: 27px; border-top: 1px solid currentColor; vertical-align: middle; margin-right: 8px; }
+h1, h2, h3, p { margin-top: 0; }
+.hero h1 { margin: 18px 0 12px; color: #202a1d; font: 500 clamp(46px, 5vw, 68px)/.98 var(--font-editorial); letter-spacing: -2.3px; }
+.hero h1 em { color: #bc6263; font-weight: 400; }
+.hero__content > p { font-size: 18px; line-height: 1.48; margin-bottom: 20px; }
+.button { border: 0; min-height: 48px; border-radius: 999px; padding: 0 25px; display: inline-flex; align-items: center; justify-content: center; gap: 18px; cursor: pointer; font-weight: 650; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.button:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(49,51,38,.12); }
+.button--primary { background: var(--sage); color: white; }
+.button--primary:hover { background: #3e533b; }
+.button--secondary { background: var(--pink-pale); color: var(--ink); }
+.button--outline { background: transparent; border: 1px solid #b77c67; color: var(--ink); }
+.button--text { padding: 0; min-height: auto; color: var(--burgundy); background: transparent; }
+.button--blush { background: #f0c1b9; color: #28271f; }
+.button--small { min-height: 35px; padding: 0 16px; font-size: 12px; gap: 12px; margin-top: 13px; }
+.hero__promises { display: flex; align-items: center; gap: 22px; margin-top: 25px; font-size: 13px; }
+.hero__promises span + span { border-left: 1px solid rgba(55,48,39,.28); padding-left: 20px; }
+.hero__promises i { font-style: normal; font-size: 19px; margin-right: 6px; vertical-align: -2px; }
+.hero__note { position: absolute; z-index: 2; bottom: 21px; right: 7%; color: #fffaf3; letter-spacing: .18em; font-size: 9px; text-shadow: 0 1px 8px #594b3b; }
+
+.section-wrap { width: min(1380px, calc(100% - 64px)); margin-inline: auto; }
+.inspiration { padding-top: 31px; }
+.section-heading { display: flex; align-items: center; justify-content: center; text-align: center; gap: 34px; margin-bottom: 27px; }
+.section-heading__rule { width: min(13vw, 180px); height: 1px; background: #c9b4a7; }
+.section-heading h2, .graduation-banner h2, .how-section h2 { font: 500 34px/1.13 var(--font-editorial); margin: 5px 0 5px; letter-spacing: -.5px; }
+.section-heading p { margin-bottom: 0; color: #5f5f56; font-size: 14px; }
+.section-heading .eyebrow { display: none; }
+.bouquet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.bouquet-tile { min-height: 206px; display: grid; grid-template-columns: 52% 48%; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: rgba(255,253,250,.66); }
+.bouquet-tile__image { background-size: cover; background-position: center; min-height: 206px; transition: transform .3s ease; }
+.bouquet-tile__details { padding: 28px 17px 17px; position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.bouquet-tile__heart { position: absolute; right: 15px; top: 8px; font: 26px var(--font-body); }
+.bouquet-tile h3 { font: 600 20px/1.1 var(--font-editorial); margin: 5px 0 7px; }
+.bouquet-tile p { font-size: 12px; line-height: 1.4; margin-bottom: 12px; color: #4e5048; }
+.price { color: #bd5354; font-weight: 700; font-size: 15px; }
+.price__prefix { color: #938679; font-weight: 400; font-size: 12px; }
+.price__currency { font-weight: 600; }
+.graduation-banner { display: flex; align-items: center; gap: 28px; margin-top: 26px; min-height: 156px; border-radius: 17px; overflow: hidden; color: white; padding: 20px 34px; background: linear-gradient(90deg, #364632, #4d6145); position: relative; }
+.graduation-banner__image { position: absolute; inset: 0 60% 0 0; background-image: linear-gradient(90deg, transparent 72%, #3c5139 100%), url("/flowers/graduation-bouquet.png"); background-size: cover; background-position: center 54%; opacity: .92; }
+.graduation-banner__content { margin-left: 39%; flex: 1; position: relative; }
+.graduation-banner .eyebrow { color: #e8c6a2; }
+.graduation-banner h2 { font-size: 30px; margin: 8px 0; }
+.graduation-banner p { margin: 0; font-size: 13px; color: #ecede5; }
+.graduation-banner .button { white-space: nowrap; position: relative; }
+.stems-section { padding: 66px 0 72px; }
+.section-heading--left { justify-content: space-between; text-align: left; margin-bottom: 22px; }
+.section-heading--left .eyebrow { display: block; }
+.section-heading--left h2 { margin-top: 8px; }
+.text-link { color: var(--burgundy); font-weight: 650; font-size: 13px; }
+.text-link span { margin-left: 7px; }
+.stem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 4px 16px rgba(69,52,39,.035); overflow: hidden; }
+.flower-card__image { display: block; height: 215px; position: relative; background-position: center; background-size: cover; }
+.flower-card__tag { position: absolute; top: 12px; left: 12px; border-radius: 99px; padding: 4px 10px; background: rgba(255,253,250,.92); color: var(--burgundy); font-size: 10px; font-weight: 650; }
+.flower-card__tone { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; bottom: 12px; right: 12px; box-shadow: 0 1px 4px #777; }
+.flower-card__body { padding: 15px 17px 17px; }
+.flower-card h3 { margin: 0 0 3px; font: 600 19px var(--font-editorial); }
+.flower-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.flower-card__price { display: block; margin-top: 11px; font-size: 14px; }
+.how-section { padding: 52px 0 58px; background: #f1eae1; text-align: center; }
+.how-section .eyebrow { margin-bottom: 7px; }
+.how-section h2 { margin-bottom: 25px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+.step-card { padding: 19px 21px; }
+.step-card > span { color: var(--burgundy); font: 18px var(--font-editorial); }
+.step-card h3 { margin: 10px 0 3px; font: 600 18px var(--font-editorial); }
+.step-card p { color: var(--muted); font-size: 13px; margin: 0; }
+.demo-empty { padding-block: 35px; }
+.state-card { text-align: center; border: 1px dashed #d8c7bb; border-radius: 15px; padding: 24px; color: var(--muted); }
+.state-card h3 { font: 600 19px var(--font-editorial); margin: 7px 0 4px; color: var(--ink); }
+.state-card p { margin: 0; font-size: 13px; }
+.state-card__flower { font-size: 25px; color: var(--pink); }
+.state-card__spinner { display: inline-block; width: 23px; height: 23px; border: 2px solid var(--pink-pale); border-top-color: var(--burgundy); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.site-footer { min-height: 170px; padding: 30px clamp(24px, 8vw, 120px); background: #283425; color: #eee9dc; display: grid; grid-template-columns: 1fr 2fr 2fr; align-items: center; column-gap: 30px; }
+.brand--footer .brand__name { font-size: 19px; }.brand--footer .brand__mark { color: #e0a6a0; }
+.site-footer > p { margin: 0; color: #d2d1c8; font-size: 13px; }
+.footer-links { display: flex; justify-content: flex-end; gap: 22px; font-size: 12px; }
+.footer-links a:hover { color: #efb9ae; }
+.site-footer small { grid-column: 1/-1; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); color: #bcbeb4; font-size: 10px; }
+
+/* Shared form primitives for catalogue, delivery and account screens. */
+.field { width: 100%; min-height: 44px; border: 1px solid #d9cfc5; border-radius: 9px; padding: 0 13px; color: var(--ink); background: var(--paper); outline: none; transition: border-color .18s, box-shadow .18s; }
+.field::placeholder { color: #a49b90; }
+.field:focus { border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(159,67,82,.12); }
+.field--select { appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2377756b' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+@media (max-width: 1050px) {
+  .site-header { padding-inline: 28px; gap: 24px; }
+  .main-nav { gap: 0; }.main-nav a { padding-inline: 10px; font-size: 12px; }
+  .hero { padding-left: 7vw; }.section-wrap { width: min(100% - 48px, 900px); }
+  .bouquet-grid { gap: 12px; }.bouquet-tile { grid-template-columns: 45% 55%; }.bouquet-tile h3 { font-size: 17px; }
+}
+@media (max-width: 700px) {
+  body { font-size: 14px; }
+  .site-header { height: 65px; padding: 0 18px; justify-content: space-between; gap: 12px; }
+  .brand { gap: 7px; }.brand__mark { font-size: 35px; }.brand__name { font-size: 18px; }
+  .main-nav, .header-actions { display: none; }.mobile-build { display: inline-flex; position: absolute; top: 13px; right: 18px; align-items: center; gap: 9px; color: white; background: var(--sage); padding: 8px 15px; border-radius: 99px; font-size: 12px; font-weight: 650; }
+  .hero { min-height: 580px; align-items: flex-start; padding: 47px 25px 220px; }
+  .hero::before { background: linear-gradient(180deg, rgba(248,240,233,.98) 0%, rgba(248,240,233,.93) 39%, rgba(248,240,233,.08) 77%); }
+  .hero__photo { inset: 38% 0 0; background-position: center; }
+  .hero__content { width: 100%; min-width: 0; max-width: 100%; }.hero h1 { font-size: clamp(39px, 10vw, 45px); letter-spacing: -1.5px; margin-top: 15px; }
+  .hero__content > p { font-size: 15px; }.hero__promises { gap: 11px; margin-top: 18px; font-size: 10px; }.hero__promises span + span { padding-left: 11px; }
+  .hero__promises i { font-size: 15px; margin-right: 3px; }.hero__note { right: 14px; bottom: 13px; font-size: 8px; }
+  .section-wrap { width: calc(100% - 36px); }.inspiration { padding-top: 34px; }
+  .section-heading { gap: 0; margin-bottom: 20px; }.section-heading > div { width: 100%; min-width: 0; }.section-heading__rule { display: none; }.section-heading .eyebrow { display: block; }
+  .section-heading h2, .graduation-banner h2, .how-section h2 { font-size: 20px; }.section-heading p { font-size: 11px; max-width: 290px; margin-inline: auto; }
+  .bouquet-grid { grid-template-columns: 1fr; gap: 12px; }.bouquet-tile { width: 100%; min-width: 0; min-height: 164px; grid-template-columns: 42% 58%; border-radius: 14px; }.bouquet-tile__image { min-height: 164px; }.bouquet-tile__details { min-width: 0; padding: 25px 14px 13px; }.bouquet-tile h3 { font-size: 16px; }.bouquet-tile p { font-size: 11px; margin-bottom: 6px; }.bouquet-tile__heart { top: 4px; }
+  .button--small { margin-top: 7px; min-height: 31px; }
+  .graduation-banner { min-height: 285px; padding: 26px 22px; align-items: flex-end; margin-top: 20px; flex-wrap: wrap; gap: 10px; }
+  .graduation-banner__image { inset: 0 0 30% 0; background-image: linear-gradient(180deg, transparent 57%, #3d513b 100%), url("/flowers/graduation-bouquet.png"); }
+  .graduation-banner__content { margin: 0; width: 100%; flex: auto; }.graduation-banner h2 { font-size: 27px; }.graduation-banner p { font-size: 11px; }.graduation-banner .button { min-height: 39px; font-size: 12px; margin-top: 4px; }
+  .stems-section { padding: 48px 0; }.section-heading--left { align-items: flex-end; gap: 10px; }.section-heading--left h2 { font-size: 27px; }.text-link { font-size: 11px; white-space: nowrap; padding-bottom: 7px; }
+  .stem-grid { grid-template-columns: 1fr 1fr; gap: 12px; }.flower-card__image { height: 155px; }.flower-card__body { padding: 12px; }.flower-card h3 { font-size: 16px; }.flower-card p { font-size: 10px; }.flower-card__price { font-size: 12px; }
+  .how-section { padding: 42px 0; }.steps { grid-template-columns: 1fr; gap: 10px; }.step-card { padding: 15px 18px; }.step-card h3 { margin: 3px 0; }
+  .demo-empty { padding-block: 24px; }.state-card { padding: 18px; }
+  .site-footer { padding: 25px 22px; grid-template-columns: 1fr; row-gap: 12px; }.site-footer > p { margin: 0; }.footer-links { justify-content: flex-start; flex-wrap: wrap; gap: 14px; }.site-footer small { margin-top: 4px; }
+}
