@@ -1,0 +1,75 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Table<Row, Insert, Update = Partial<Insert>> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: [];
+};
+type Timestamps = { created_at: string; updated_at: string };
+
+export type FlowerRow = {
+  id: string;
+  name: string;
+  flower_type: string;
+  colour: string;
+  photo_path: string;
+  preview_image_path: string | null;
+  preview_scale: number | null;
+  unit_price_minor: number;
+  is_available: boolean;
+  max_stems_per_day: number | null;
+  version: number;
+} & Timestamps;
+
+export type Database = {
+  public: {
+    Tables: {
+      flowers: Table<FlowerRow, Omit<FlowerRow, "id" | "created_at" | "updated_at" | "version"> & { id?: string; created_at?: string; updated_at?: string; version?: number }>;
+      wrapping_options: Table<
+        { id: string; name: string; photo_path: string; preview_image_path: string | null; price_minor: number | null; is_active: boolean } & Timestamps,
+        { id?: string; name: string; photo_path: string; preview_image_path?: string | null; price_minor?: number | null; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      delivery_zones: Table<
+        { id: string; name: string; areas: string[]; fee_minor: number; is_active: boolean } & Timestamps,
+        { id?: string; name: string; areas?: string[]; fee_minor: number; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      time_slots: Table<
+        { id: string; label: string; start_time: string; end_time: string; is_active: boolean } & Timestamps,
+        { id?: string; label: string; start_time: string; end_time: string; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      delivery_slot_inventory: Table<
+        { delivery_date: string; slot_id: string; capacity: number; reserved_count: number },
+        { delivery_date: string; slot_id: string; capacity: number; reserved_count?: number }
+      >;
+      orders: Table<
+        { id: string; order_number: number; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id: string | null; zone_name_snapshot: string; delivery_date: string; slot_id: string | null; slot_label_snapshot: string; card_message: string | null; order_note: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency: string; payment_method: string; payment_status: string; order_status: string } & Timestamps,
+        { id?: string; order_number?: never; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id?: string | null; zone_name_snapshot: string; delivery_date: string; slot_id?: string | null; slot_label_snapshot: string; card_message?: string | null; order_note?: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency?: string; payment_method?: string; payment_status?: string; order_status?: string; created_at?: string; updated_at?: string }
+      >;
+      order_items: Table<
+        { id: string; order_id: string; flower_id: string | null; flower_name_snapshot: string; flower_colour_snapshot: string | null; flower_type_snapshot: string | null; quantity: number; unit_price_minor: number; line_total_minor: number; created_at: string; updated_at: string },
+        { id?: string; order_id: string; flower_id?: string | null; flower_name_snapshot: string; flower_colour_snapshot?: string | null; flower_type_snapshot?: string | null; quantity: number; unit_price_minor: number; line_total_minor: number; created_at?: string; updated_at?: string }
+      >;
+      settings: Table<
+        { singleton: boolean; daily_order_limit: number; day_before_cutoff: string; service_charge_mode: string; service_charge_value: number; timezone: string; updated_at: string },
+        { singleton?: boolean; daily_order_limit: number; day_before_cutoff: string; service_charge_mode: string; service_charge_value: number; timezone?: string; updated_at?: string }
+      >;
+      admins: Table<
+        { user_id: string; email: string; role: string; is_active: boolean } & Timestamps,
+        { user_id: string; email: string; role?: string; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      daily_order_counts: Table<{ delivery_date: string; order_count: number; updated_at: string }, { delivery_date: string; order_count?: number; updated_at?: string }>;
+      flower_daily_limits: Table<{ delivery_date: string; flower_id: string; max_stems: number; ordered_stems: number }, { delivery_date: string; flower_id: string; max_stems: number; ordered_stems?: number }>;
+      email_outbox: Table<
+        { id: string; order_id: string; kind: string; status: "pending" | "sending" | "sent" | "failed"; attempts: number; last_error: string | null; created_at: string; updated_at: string },
+        { id?: string; order_id: string; kind: string; status?: "pending" | "sending" | "sent" | "failed"; attempts?: number; last_error?: string | null; created_at?: string; updated_at?: string }
+      >;
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};
+
+export type Tables<Name extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][Name]["Row"];

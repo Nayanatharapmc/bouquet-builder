@@ -1,16 +1,12 @@
-import { Card, EmptyState, FlowerCard, PriceDisplay, type Flower } from "@/components/design-system";
+import { Suspense } from "react";
+import { Card, EmptyState, PriceDisplay, type Flower } from "@/components/design-system";
 import { PageFrame } from "@/components/site-shell";
+import { FlowerCatalogueLoading, FlowerCatalogueSection } from "@/components/flower-catalogue-section";
 
 const bouquets: Flower[] = [
   { name: "Soft & Romantic", description: "A delicate mix of blooms in soft, elegant tones.", price: 4500, image: "/flowers/romantic-bouquet.png", tone: "#d98691", tag: "Bestseller" },
   { name: "The Graduation Edit", description: "A classic, bold bouquet made for their big day.", price: 5200, image: "/flowers/graduation-bouquet.png", tone: "#bd4e47", tag: "For their moment" },
   { name: "A Bright Celebration", description: "A cheerful mix to celebrate any special occasion.", price: 4800, image: "/flowers/celebration-bouquet.png", tone: "#e7a43d" },
-];
-
-const stems: Flower[] = [
-  { name: "Garden rose", description: "Blush · soft and fragrant", price: 650, image: "/flowers/romantic-bouquet.png", tone: "#d88b94", tag: "Loved" },
-  { name: "White lily", description: "Ivory · graceful and fresh", price: 480, image: "/flowers/hero-bouquet.png", tone: "#e8e0ca" },
-  { name: "Pink carnation", description: "Rose · ruffled and joyful", price: 220, image: "/flowers/celebration-bouquet.png", tone: "#e27c91" },
 ];
 
 export default function Home() {
@@ -40,10 +36,7 @@ export default function Home() {
       <a className="button button--blush" href="#build">Explore graduation <span>→</span></a>
     </section>
 
-    <section className="stems-section section-wrap" id="build">
-      <div className="section-heading section-heading--left"><div><span className="eyebrow">PICK YOUR PETALS</span><h2>Every stem, your choice.</h2><p>Start with a favourite. We’ll take it from there.</p></div><a className="text-link" href="#flowers">Browse all flowers <span>→</span></a></div>
-      <div className="stem-grid">{stems.map((flower) => <FlowerCard flower={flower} key={flower.name} />)}</div>
-    </section>
+    <Suspense fallback={<FlowerCatalogueLoading />}><FlowerCatalogueSection /></Suspense>
 
     <section className="how-section" id="how-it-works"><div className="section-wrap how-section__inner"><span className="eyebrow">SIMPLE AS 1, 2, BLOOM</span><h2>A thoughtful gift, made easy.</h2><div className="steps"><Card className="step-card"><span>01</span><h3>Choose your stems</h3><p>Pick every flower yourself and see the price per stem.</p></Card><Card className="step-card"><span>02</span><h3>Make it personal</h3><p>Choose a wrap and add a little note from the heart.</p></Card><Card className="step-card"><span>03</span><h3>We hand-tie & deliver</h3><p>Our florists prepare it fresh for your special someone.</p></Card></div></div></section>
     <div className="demo-empty section-wrap"><EmptyState title="Your next favourite flower awaits" message="Our seasonal stem collection is growing. Come back soon for more." /></div>

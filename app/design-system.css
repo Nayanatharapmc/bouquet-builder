@@ -122,6 +122,13 @@ h1, h2, h3, p { margin-top: 0; }
 .state-card p { margin: 0; font-size: 13px; }
 .state-card__flower { font-size: 25px; color: var(--pink); }
 .state-card__spinner { display: inline-block; width: 23px; height: 23px; border: 2px solid var(--pink-pale); border-top-color: var(--burgundy); border-radius: 50%; animation: spin .8s linear infinite; }
+.catalogue-page { min-height: 65vh; }
+.catalogue-loading { min-height: 180px; border: 1px solid var(--line); border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); background: var(--paper); font-size: 13px; }
+.catalogue-message { min-height: 180px; border: 1px solid #ead6d1; border-radius: 15px; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; background: #fff9f6; }
+.catalogue-message h3, .catalogue-message h1 { margin: 5px 0; color: var(--ink); font: 600 23px/1.2 var(--font-editorial); }
+.catalogue-message p { margin: 0; max-width: 620px; color: var(--muted); font-size: 13px; }
+.catalogue-message__icon { width: 26px; height: 26px; border-radius: 50%; background: #f2ded8; color: var(--burgundy); display: grid; place-items: center; font-weight: 700; }
+.catalogue-error-page { width: min(760px, calc(100% - 36px)); min-height: 70vh; margin: auto; display: grid; place-items: center; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .site-footer { min-height: 170px; padding: 30px clamp(24px, 8vw, 120px); background: #283425; color: #eee9dc; display: grid; grid-template-columns: 1fr 2fr 2fr; align-items: center; column-gap: 30px; }
 .brand--footer .brand__name { font-size: 19px; }.brand--footer .brand__mark { color: #e0a6a0; }
@@ -162,6 +169,7 @@ h1, h2, h3, p { margin-top: 0; }
   .graduation-banner__image { inset: 0 0 30% 0; background-image: linear-gradient(180deg, transparent 57%, #3d513b 100%), url("/flowers/graduation-bouquet.png"); }
   .graduation-banner__content { margin: 0; width: 100%; flex: auto; }.graduation-banner h2 { font-size: 27px; }.graduation-banner p { font-size: 11px; }.graduation-banner .button { min-height: 39px; font-size: 12px; margin-top: 4px; }
   .stems-section { padding: 48px 0; }.section-heading--left { align-items: flex-end; gap: 10px; }.section-heading--left h2 { font-size: 27px; }.text-link { font-size: 11px; white-space: nowrap; padding-bottom: 7px; }
+  .catalogue-page { padding-top: 34px; }.catalogue-message { padding: 20px; }.catalogue-message h1, .catalogue-message h3 { font-size: 20px; }
   .stem-grid { grid-template-columns: 1fr 1fr; gap: 12px; }.flower-card__image { height: 155px; }.flower-card__body { padding: 12px; }.flower-card h3 { font-size: 16px; }.flower-card p { font-size: 10px; }.flower-card__price { font-size: 12px; }
   .how-section { padding: 42px 0; }.steps { grid-template-columns: 1fr; gap: 10px; }.step-card { padding: 15px 18px; }.step-card h3 { margin: 3px 0; }
   .demo-empty { padding-block: 24px; }.state-card { padding: 18px; }

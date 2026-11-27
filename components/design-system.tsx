@@ -19,22 +19,26 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`card ${className}`}>{children}</div>;
 }
 
-export function PriceDisplay({ amount, prefix = "From", className = "" }: { amount: number; prefix?: string; className?: string }) {
-  const price = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 }).format(amount);
+export function PriceDisplay({ amount, amountMinor, prefix = "From", className = "" }: { amount?: number; amountMinor?: number; prefix?: string; className?: string }) {
+  const hasMinorUnits = amountMinor !== undefined;
+  const value = hasMinorUnits ? amountMinor / 100 : amount ?? 0;
+  const price = new Intl.NumberFormat("en-LK", hasMinorUnits
+    ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    : { maximumFractionDigits: 0 }).format(value);
   return <span className={`price ${className}`}><span className="price__prefix">{prefix}</span> <span className="price__currency">LKR</span> {price}</span>;
 }
 
-export type Flower = { name: string; description: string; price: number; image: string; tone: string; tag?: string };
+export type Flower = { name: string; description: string; price: number; priceMinor?: number; image: string; tone?: string; tag?: string };
 
 export function FlowerCard({ flower }: { flower: Flower }) {
   return <Card className="flower-card">
     <a className="flower-card__image" href="#build" style={{ backgroundImage: `url("${flower.image}")` }} aria-label={`View ${flower.name}`}>
       {flower.tag && <span className="flower-card__tag">{flower.tag}</span>}
-      <span className="flower-card__tone" aria-label={flower.tone} title={flower.tone} style={{ backgroundColor: flower.tone }} />
+      {flower.tone && <span className="flower-card__tone" aria-label={flower.tone} title={flower.tone} style={{ backgroundColor: flower.tone }} />}
     </a>
     <div className="flower-card__body">
       <div><h3>{flower.name}</h3><p>{flower.description}</p></div>
-      <PriceDisplay amount={flower.price} prefix="Per stem" className="flower-card__price" />
+      <PriceDisplay amount={flower.price} amountMinor={flower.priceMinor} prefix="Per stem" className="flower-card__price" />
     </div>
   </Card>;
 }
