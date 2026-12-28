@@ -30,7 +30,7 @@ export async function FlowerCatalogueSection({ fullPage = false }: { fullPage?: 
             description: `${row.flower_type} · ${row.colour}`,
             price: row.unit_price_minor / 100,
             priceMinor: row.unit_price_minor,
-            image: getFlowerPhotoUrl(row.photo_path),
+            image: getFlowerPhotoUrl(row.photo_path, row),
             tag: "Available",
           };
           return <FlowerCard flower={flower} key={row.id} />;

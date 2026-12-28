@@ -22,16 +22,33 @@ export type FlowerRow = {
   version: number;
 } & Timestamps;
 
+export type DeliveryZoneRow = {
+  id: string;
+  name: string;
+  areas: string[];
+  fee_minor: number;
+  is_active: boolean;
+} & Timestamps;
+
+export type WrappingOptionRow = {
+  id: string;
+  name: string;
+  photo_path: string;
+  preview_image_path: string | null;
+  price_minor: number | null;
+  is_active: boolean;
+} & Timestamps;
+
 export type Database = {
   public: {
     Tables: {
       flowers: Table<FlowerRow, Omit<FlowerRow, "id" | "created_at" | "updated_at" | "version"> & { id?: string; created_at?: string; updated_at?: string; version?: number }>;
       wrapping_options: Table<
-        { id: string; name: string; photo_path: string; preview_image_path: string | null; price_minor: number | null; is_active: boolean } & Timestamps,
+        WrappingOptionRow,
         { id?: string; name: string; photo_path: string; preview_image_path?: string | null; price_minor?: number | null; is_active?: boolean; created_at?: string; updated_at?: string }
       >;
       delivery_zones: Table<
-        { id: string; name: string; areas: string[]; fee_minor: number; is_active: boolean } & Timestamps,
+        DeliveryZoneRow,
         { id?: string; name: string; areas?: string[]; fee_minor: number; is_active?: boolean; created_at?: string; updated_at?: string }
       >;
       time_slots: Table<
@@ -43,8 +60,8 @@ export type Database = {
         { delivery_date: string; slot_id: string; capacity: number; reserved_count?: number }
       >;
       orders: Table<
-        { id: string; order_number: number; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id: string | null; zone_name_snapshot: string; delivery_date: string; slot_id: string | null; slot_label_snapshot: string; card_message: string | null; order_note: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency: string; payment_method: string; payment_status: string; order_status: string } & Timestamps,
-        { id?: string; order_number?: never; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id?: string | null; zone_name_snapshot: string; delivery_date: string; slot_id?: string | null; slot_label_snapshot: string; card_message?: string | null; order_note?: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency?: string; payment_method?: string; payment_status?: string; order_status?: string; created_at?: string; updated_at?: string }
+        { id: string; order_number: number; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id: string | null; zone_name_snapshot: string; delivery_date: string; slot_id: string | null; slot_label_snapshot: string; wrapping_name_snapshot: string | null; wrapping_price_minor: number; service_charge_minor: number; card_message: string | null; order_note: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency: string; payment_method: string; payment_status: string; order_status: string } & Timestamps,
+        { id?: string; order_number?: never; idempotency_key: string; tracking_token_hash: string; customer_name: string; phone: string; email: string; address: string; zone_id?: string | null; zone_name_snapshot: string; delivery_date: string; slot_id: string | null; slot_label_snapshot: string; wrapping_name_snapshot?: string | null; wrapping_price_minor?: number; service_charge_minor?: number; card_message?: string | null; order_note?: string | null; flowers_total_minor: number; wrapping_service_charge_minor: number; delivery_fee_minor: number; grand_total_minor: number; currency?: string; payment_method?: string; payment_status?: string; order_status?: string; created_at?: string; updated_at?: string }
       >;
       order_items: Table<
         { id: string; order_id: string; flower_id: string | null; flower_name_snapshot: string; flower_colour_snapshot: string | null; flower_type_snapshot: string | null; quantity: number; unit_price_minor: number; line_total_minor: number; created_at: string; updated_at: string },
@@ -66,7 +83,13 @@ export type Database = {
       >;
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      quote_bouquet: { Args: { p_items: Json; p_wrapping_id: string | null; p_zone_id: string }; Returns: Json };
+      get_available_delivery_slots: { Args: { p_delivery_date: string }; Returns: Json };
+      place_bouquet_order: { Args: { p_items: Json; p_wrapping_id: string | null; p_zone_id: string; p_delivery_date: string; p_slot_id: string; p_customer_name: string; p_phone: string; p_email: string; p_address: string; p_card_message: string | null; p_idempotency_key: string; p_tracking_token: string; p_expected_total_minor: number }; Returns: Json };
+      track_order_by_number: { Args: { p_order_number: number; p_phone: string }; Returns: Json };
+      track_order_by_token: { Args: { p_tracking_token: string }; Returns: Json };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

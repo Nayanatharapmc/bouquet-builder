@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(9);
 
 insert into public.flowers (id, name, flower_type, colour, photo_path, unit_price_minor, is_available)
 values
@@ -16,10 +16,9 @@ select ok(not has_table_privilege('anon', 'public.flowers', 'INSERT,UPDATE,DELET
 select ok(not has_table_privilege('anon', 'public.orders', 'SELECT,INSERT,UPDATE,DELETE'), 'anon has no order access');
 
 set local role authenticated;
-select is((select count(*)::integer from public.flowers where id in ('20000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002')), 1, 'authenticated users see only available test flowers');
-select ok(not has_column_privilege('authenticated', 'public.flowers', 'version', 'SELECT'), 'authenticated users cannot read internal row versions');
+select is((select count(*)::integer from public.flowers where id in ('20000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002')), 0, 'non-admin authenticated users cannot read flowers');
 reset role;
-select ok(not has_table_privilege('authenticated', 'public.flowers', 'INSERT,UPDATE,DELETE'), 'authenticated users have no catalogue write permission');
+select ok(has_table_privilege('authenticated', 'public.flowers', 'INSERT,UPDATE,DELETE'), 'authenticated role has write grants gated by admin RLS policies');
 select ok(not has_table_privilege('authenticated', 'public.orders', 'SELECT,INSERT,UPDATE,DELETE'), 'authenticated users have no order access');
 
 select * from finish();

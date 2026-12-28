@@ -1,4 +1,4 @@
-# Supabase local setup
+﻿# Supabase local setup
 
 ## Configuration
 
@@ -37,7 +37,9 @@ Apply the migrations and load the development-only flower rows:
 npx supabase db reset
 ```
 
-This resets the **local** database, applies `supabase/migrations`, then runs `supabase/seed.sql`. The seed contains three sample flowers and uses their `unit_price_minor` values in cents of rupees (for example, `65000` means LKR 650.00).
+This resets the **local** database, applies `supabase/migrations`, then runs `supabase/seed.sql`. The development seed contains nine flower choices and three greenery choices across colours and price bands, three wrapping choices, three Colombo-area delivery zones, three example time slots, and sample order settings. The catalogue demo photos are photorealistic generated images in `public/flowers`; replace them with your own product photos before launch. These are local demo data; replace them with your real catalogue and delivery setup before accepting hosted orders. Prices use minor LKR units (for example, `65000` means LKR 650.00).
+
+If the local database already contains the original demo catalogue and you want to keep its orders, run `supabase/dev-seed-greenery.sql` in the local Studio SQL Editor (`http://localhost:54323`). It upserts only the three greenery examples and does not reset the database.
 
 Run the app and database authorization tests:
 
@@ -46,9 +48,34 @@ npm run dev
 npx supabase test db
 ```
 
-Open `http://localhost:3000/flowers`; the three locally seeded flowers should appear with current database prices and availability. The home page uses the same live catalogue section. To stop the local Supabase stack, run `npx supabase stop`.
+Open `http://localhost:3000`; the homepage, `/flowers`, and `/builder` read current database flowers and prices. Complete the customer flow at `/builder/wrapping`, `/builder/delivery`, and `/builder/summary`; place a local cash-on-delivery order, then use `/track` with its order number and phone. To stop the local Supabase stack, run `npx supabase stop`.
 
-The migration creates a public, read-only `flower-photos` Storage bucket. `photo_path` can hold a full image URL, an app-relative path such as `/flowers/hero-bouquet.png`, or an object key in that bucket such as `rose.jpg`. Browser roles receive read access to available flowers and active delivery reference data only. They receive no write grants or access to orders, settings, admin records, or fulfilment capacity.
+The migration creates a public-read `flower-photos` Storage bucket with admin-only uploads, updates, and deletes. `photo_path` can hold a full image URL, an app-relative path such as `/flowers/hero-bouquet.png`, or an object key in that bucket such as `flowers/rose.jpg`. Browser roles receive read access to available flowers and active delivery reference data only. They receive no access to orders, settings, or fulfilment capacity.
+
+## Create the first admin account
+
+There is no public admin sign-up. Create each founder account in Supabase Authentication (or invite them), then copy its Auth user UUID and email. In the local Supabase Studio SQL Editor at `http://127.0.0.1:54323`, add the trusted membership row:
+
+```sql
+insert into public.admins (user_id, email, role, is_active)
+values ('AUTH_USER_UUID', 'founder@example.com', 'founder_admin', true);
+```
+
+Use the exact email on the Auth account. Repeat for the second founder. Open `/admin/login` and sign in with that account. To revoke access, set `is_active = false` in the trusted SQL editor. Signed-in users cannot add or edit admin rows themselves. The app verifies the Supabase session and admin membership on protected routes; RLS separately gates every catalogue write and photo upload. No service-role key is used by the app.
+
+## Verify admin CRUD and access policies
+
+Run the local database authorization suite after `npx supabase db reset`:
+
+```powershell
+npx supabase test db
+```
+
+`supabase/tests/admin_crud_rls.test.sql` checks create, update (including price and availability), delete, and non-admin denial for flowers, zones, and wrapping options. The test fixtures roll back at the end. You can also sign in locally and use the dashboard to exercise the same forms against the seeded catalogue.
+
+`supabase/tests/customer_order_flow.test.sql` checks current-price quoting, date-slot availability, price-change confirmation, anonymous checkout through the restricted function, order item price snapshots, capacity counters, and phone-verified tracking. Order writes run in one database transaction; the app does not get direct table access. A wrapping option price is added to the configured service charge. For a fixed service charge, `settings.service_charge_value` is in LKR; for percentage mode it is a percentage of the flower subtotal. Missing settings prevent checkout.
+
+The local seed configures the time slots and order rules. In a hosted project, configure one `settings` row and active `time_slots` through the trusted Supabase SQL editor before accepting orders. The slot availability function creates per-date capacity rows on demand, using the daily order limit as the default; an existing `delivery_slot_inventory` row is respected as a custom capacity override.
 
 ## Hosted project
 
