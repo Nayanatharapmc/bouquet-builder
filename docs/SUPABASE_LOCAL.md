@@ -54,7 +54,9 @@ The migration creates a public-read `flower-photos` Storage bucket with admin-on
 
 ## Create the first admin account
 
-There is no public admin sign-up. Create each founder account in Supabase Authentication (or invite them), then copy its Auth user UUID and email. In the local Supabase Studio SQL Editor at `http://127.0.0.1:54323`, add the trusted membership row:
+There is no public admin sign-up. Create each founder account in Supabase Authentication (or invite them), then grant admin access. To use the helper, replace `replace-with-founder-email@example.com` in `supabase/seed_admin_membership.sql` with the exact Auth email, then run the file in the local Supabase Studio SQL Editor at `http://127.0.0.1:54323`. It creates or reactivates the founder membership row; the password is managed separately by Supabase Auth.
+
+You can also add the membership row directly after copying the Auth user UUID and email:
 
 ```sql
 insert into public.admins (user_id, email, role, is_active)

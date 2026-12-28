@@ -44,3 +44,4 @@ next-env.d.ts
 # local Supabase CLI state and generated credentials
 /supabase/.branches/
 /supabase/.temp/
+/supabase/seed_admin_membership.sql
