@@ -1,8 +1,8 @@
-# Bouquet Builder: Business Requirements Document
+# CRELORA: Business Requirements Document
 
 ## 1. Overview
 
-Bouquet Builder is a website and mobile-friendly application that lets customers in Sri Lanka design their own flower bouquet, stem by stem, while seeing the exact price update at every step. It is aimed first at the graduation season, when demand for bouquets is highest and customers often feel they are overcharged.
+CRELORA is a website and mobile-friendly application that lets customers in Sri Lanka design their own flower bouquet, stem by stem, while seeing the exact price update at every step. It is aimed first at the graduation season, when demand for bouquets is highest and customers often feel they are overcharged.
 
 The business is run by two founders. Flowers are bought from wholesale dealers only after customers place orders, so there is no unsold stock. The founders wrap the bouquets and deliver them.
 
@@ -25,7 +25,7 @@ Customers who buy ready-made bouquets cannot see what each flower costs, so they
 
 ## 5. Competitor Overview
 
-The Sri Lankan market already has many online florists, including Kapruka, WishQue, Lassana, Shirohana and Bloom House. Most sell ready-made bouquets. Serendib Petals offers a custom bouquet builder, but it works by sending preferred colours and stem counts and receiving a confirmed quote, not a live running price. Bouquet Builder's difference is the live, per-stem price shown at every step.
+The Sri Lankan market already has many online florists, including Kapruka, WishQue, Lassana, Shirohana and Bloom House. Most sell ready-made bouquets. Serendib Petals offers a custom bouquet builder, but it works by sending preferred colours and stem counts and receiving a confirmed quote, not a live running price. CRELORA's difference is the live, per-stem price shown at every step.
 
 ## 6. Pricing Model
 

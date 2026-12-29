@@ -4,7 +4,7 @@ import { WrappingScreen } from "@/components/customer/wrapping-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { getCustomerChoices } from "@/lib/customer/catalogue";
 
-export const metadata = { title: "Wrapping & card | Bouquet Builder" };
+export const metadata = { title: "Wrapping & card | CRELORA" };
 
 export default function WrappingPage() {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Loading wrapping choices…" />}><WrappingContent /></Suspense></PageFrame>;

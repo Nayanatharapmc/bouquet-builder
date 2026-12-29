@@ -26,6 +26,29 @@ values
   ('10000000-0000-4000-8000-000000000013', 'Muted sage wrap', '/flowers/celebration-bouquet.png', 20000, true)
 on conflict (id) do update set name = excluded.name, price_minor = excluded.price_minor, is_active = excluded.is_active;
 
+-- Ready-made storefront products. Bouquet prices are derived from the current
+-- flower and wrapping catalogue prices, so no duplicate price is stored here.
+insert into public.ready_made_bouquets (id, name, description, photo_path, wrapping_option_id, is_active)
+values
+  ('20000000-0000-4000-8000-000000000001', 'Blush Garden', 'Soft pink roses, lavender lisianthus, and delicate baby''s breath, finished in blush tissue.', '/flowers/ready-blush-garden.png', '10000000-0000-4000-8000-000000000011', true),
+  ('20000000-0000-4000-8000-000000000002', 'Sunlit Celebration', 'Golden gerberas and peach alstroemeria with fresh eucalyptus in natural kraft wrap.', '/flowers/ready-sunlit-celebration.png', '10000000-0000-4000-8000-000000000012', true),
+  ('20000000-0000-4000-8000-000000000003', 'Classic Romance', 'Velvet red roses and ivory lilies, framed with eucalyptus and sage wrapping.', '/flowers/ready-classic-romance.png', '10000000-0000-4000-8000-000000000013', true)
+on conflict (id) do update set name = excluded.name, description = excluded.description,
+  photo_path = excluded.photo_path, wrapping_option_id = excluded.wrapping_option_id, is_active = excluded.is_active;
+
+insert into public.ready_made_bouquet_items (bouquet_id, flower_id, quantity)
+values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 3),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000005', 2),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000015', 2),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', 3),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000009', 2),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000010', 2),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000008', 3),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 2),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000010', 2)
+on conflict (bouquet_id, flower_id) do update set quantity = excluded.quantity;
+
 insert into public.delivery_zones (id, name, areas, fee_minor, is_active)
 values
   ('10000000-0000-4000-8000-000000000021', 'Colombo city', array['Colombo 01-15'], 35000, true),

@@ -4,7 +4,7 @@ import { BuilderScreen } from "@/components/customer/builder-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { getCustomerChoices } from "@/lib/customer/catalogue";
 
-export const metadata = { title: "Build your bouquet | Bouquet Builder", description: "Choose flower stems and see your live total in LKR." };
+export const metadata = { title: "Build your bouquet | CRELORA", description: "Choose flower stems and see your live total in LKR." };
 
 export default function BuilderPage() {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Loading today’s flowers…" />}><BuilderContent /></Suspense></PageFrame>;

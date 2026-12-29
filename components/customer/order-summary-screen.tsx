@@ -88,7 +88,7 @@ export function OrderSummaryScreen({ zones, wrapping }: { zones: DeliveryZoneRow
         </section>
         <section className="summary-card"><div className="summary-card__heading"><span>02</span><div><h2>Wrapping &amp; card</h2><Link href="/builder/wrapping">Edit wrapping</Link></div></div>
           <div className="summary-line"><div><strong>{chosenWrap?.name ?? "Simple & natural"}</strong><small>{chosenWrap ? "Hand-tied wrapping style" : "No extra wrapping"}</small></div><strong>{lkr(quote.wrappingPriceMinor)}</strong></div>
-          {quote.serviceChargeMinor > 0 && <div className="summary-line"><div><strong>Service charge</strong><small>Configured for Bouquet Builder</small></div><strong>{lkr(quote.serviceChargeMinor)}</strong></div>}
+          {quote.serviceChargeMinor > 0 && <div className="summary-line"><div><strong>Service charge</strong><small>Configured for CRELORA</small></div><strong>{lkr(quote.serviceChargeMinor)}</strong></div>}
           {state.cardMessage && <div className="summary-message"><span>Card message</span><p>“{state.cardMessage}”</p></div>}
         </section>
         <section className="summary-card"><div className="summary-card__heading"><span>03</span><div><h2>Delivery</h2><Link href="/builder/delivery">Edit delivery</Link></div></div>

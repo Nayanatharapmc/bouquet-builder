@@ -1,4 +1,4 @@
-# Bouquet Builder — Database Design
+# CRELORA — Database Design
 
 ## Conventions
 PostgreSQL on Supabase; UUID primary keys; sequence-backed order numbers. Decide whole LKR vs fractional rupees before migrations: FSD says integer “cents of rupees” (100 units = LKR 1.00), but business material is inconclusive. Use one integer unit, never float. Use timestamptz for instants, date for delivery, time for local slots; timezone Asia/Colombo. Preserve order snapshots.

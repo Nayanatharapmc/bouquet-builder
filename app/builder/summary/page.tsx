@@ -4,7 +4,7 @@ import { OrderSummaryScreen } from "@/components/customer/order-summary-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { getCustomerChoices } from "@/lib/customer/catalogue";
 
-export const metadata = { title: "Review your order | Bouquet Builder" };
+export const metadata = { title: "Review your order | CRELORA" };
 
 export default function SummaryPage() {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Preparing your order summary…" />}><SummaryContent /></Suspense></PageFrame>;

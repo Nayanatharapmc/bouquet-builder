@@ -1,7 +1,7 @@
-# Bouquet Builder — Project Overview
+# CRELORA — Project Overview
 
 ## Purpose and inputs
-Bouquet Builder is a mobile-first Sri Lankan florist ordering site run by two founders. Customers choose stems with visible prices and a live total, then select wrapping and delivery. The founders buy flowers wholesale after orders arrive, arrange, and deliver. Graduation season is the first major use case.
+CRELORA is a mobile-first Sri Lankan florist ordering site run by two founders. Customers choose stems with visible prices and a live total, then select wrapping and delivery. The founders buy flowers wholesale after orders arrive, arrange, and deliver. Graduation season is the first major use case.
 
 Reviewed both complete supplied PDFs: the 6-page Business Requirements Document and 20-page Functional Specification Document (including later addenda). Inspected all three design references: homepage.png, mobile-uis.png, ui-wires.png. Images guide visual direction; they include features not consistently in MVP scope.
 

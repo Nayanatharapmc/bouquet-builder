@@ -1,4 +1,4 @@
-# Bouquet Builder — Architecture
+# CRELORA — Architecture
 
 ## Goals
 One maintainable app for two founders, phone-first ordering, accurate totals and capacity, low operations overhead. MVP is cash on delivery and does not handle card data.

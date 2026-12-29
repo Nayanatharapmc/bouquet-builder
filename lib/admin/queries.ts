@@ -1,16 +1,17 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { DeliveryZoneRow, FlowerRow, WrappingOptionRow } from "@/types/database.types";
+import type { DeliveryZoneRow, FlowerRow, ReadyMadeBouquetRow, WrappingOptionRow } from "@/types/database.types";
 
 export async function getAdminCatalogue() {
   const db = await createSupabaseServerClient();
-  const [flowers, zones, wrapping] = await Promise.all([
+  const [flowers, zones, wrapping, bouquets] = await Promise.all([
     db.from("flowers").select("*").order("name"),
     db.from("delivery_zones").select("*").order("name"),
     db.from("wrapping_options").select("*").order("name"),
+    db.from("ready_made_bouquets").select("*").order("name"),
   ]);
-  const error = flowers.error ?? zones.error ?? wrapping.error;
+  const error = flowers.error ?? zones.error ?? wrapping.error ?? bouquets.error;
   if (error) {
     console.error("Admin catalogue query failed", error);
     throw new Error("The catalogue could not be loaded. Please try again.");
@@ -19,6 +20,7 @@ export async function getAdminCatalogue() {
     flowers: flowers.data as FlowerRow[],
     zones: zones.data as DeliveryZoneRow[],
     wrapping: wrapping.data as WrappingOptionRow[],
+    bouquets: bouquets.data as ReadyMadeBouquetRow[],
   };
 }
 

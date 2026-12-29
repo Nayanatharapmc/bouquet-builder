@@ -19,6 +19,7 @@ type BouquetStoreValue = {
   state: BouquetState;
   hydrated: boolean;
   setQuantity: (flowerId: string, quantity: number) => void;
+  setItems: (items: BouquetSelection[]) => void;
   setBudget: (budgetMinor: number | null) => void;
   setWrapping: (id: string | null) => void;
   setCardMessage: (message: string) => void;
@@ -81,6 +82,7 @@ export function BouquetStoreProvider({ children }: { children: ReactNode }) {
     if (quantity > 0) items.push({ flowerId, quantity: Math.min(50, quantity) });
     return { ...current, items };
   }), []);
+  const setItems = useCallback((items: BouquetSelection[]) => updateSavedCart((current) => ({ ...current, items })), []);
   const setBudget = useCallback((budgetMinor: number | null) => updateSavedCart((current) => ({ ...current, budgetMinor })), []);
   const setWrapping = useCallback((wrappingId: string | null) => updateSavedCart((current) => ({ ...current, wrappingId })), []);
   const setCardMessage = useCallback((cardMessage: string) => setVolatile((current) => ({ ...current, cardMessage })), []);
@@ -95,8 +97,8 @@ export function BouquetStoreProvider({ children }: { children: ReactNode }) {
     clearCart();
     window.sessionStorage.removeItem("bouquet-builder-last-order-v1");
   }, [clearCart]);
-  const value = useMemo(() => ({ state, hydrated, setQuantity, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder }),
-    [state, hydrated, setQuantity, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder]);
+  const value = useMemo(() => ({ state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder }),
+    [state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

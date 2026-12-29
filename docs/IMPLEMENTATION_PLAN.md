@@ -1,4 +1,4 @@
-# Bouquet Builder — Implementation Plan
+# CRELORA — Implementation Plan
 
 ## Scope baseline
 Business brief defers online payment, templates, budget helper, saved/shared designs, automatic SMS/WhatsApp, finished photos, and additional languages. Later FSD addenda move email tracking, saved/shareable bouquets, and detailed preview into MVP. Include email tracking because it supports account-free links; recommend deferring saves/shares and advanced preview pending founder decision. Retain useful preview and live total.

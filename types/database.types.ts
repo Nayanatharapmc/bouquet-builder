@@ -39,6 +39,22 @@ export type WrappingOptionRow = {
   is_active: boolean;
 } & Timestamps;
 
+export type ReadyMadeBouquetRow = {
+  id: string;
+  name: string;
+  description: string;
+  photo_path: string;
+  wrapping_option_id: string;
+  is_active: boolean;
+} & Timestamps;
+
+export type ReadyMadeBouquetItemRow = {
+  id: string;
+  bouquet_id: string;
+  flower_id: string;
+  quantity: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -46,6 +62,14 @@ export type Database = {
       wrapping_options: Table<
         WrappingOptionRow,
         { id?: string; name: string; photo_path: string; preview_image_path?: string | null; price_minor?: number | null; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      ready_made_bouquets: Table<
+        ReadyMadeBouquetRow,
+        { id?: string; name: string; description: string; photo_path: string; wrapping_option_id: string; is_active?: boolean; created_at?: string; updated_at?: string }
+      >;
+      ready_made_bouquet_items: Table<
+        ReadyMadeBouquetItemRow,
+        { id?: string; bouquet_id: string; flower_id: string; quantity: number }
       >;
       delivery_zones: Table<
         DeliveryZoneRow,

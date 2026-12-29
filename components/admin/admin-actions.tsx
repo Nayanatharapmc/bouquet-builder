@@ -8,6 +8,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   createDeliveryZoneAction,
   createFlowerAction,
+  createReadyMadeBouquetAction,
   createWrappingOptionAction,
   deleteCatalogueItemAction,
   toggleCatalogueStatusAction,
@@ -32,7 +33,7 @@ export function AdminSubmitButton({ children }: { children: ReactNode }) {
   return <button className="button button--primary" type="submit" disabled={pending}>{pending ? "Saving…" : children}</button>;
 }
 
-export function StatusToggle({ kind, id, active, version = null, label }: { kind: "flower" | "zone" | "wrapping"; id: string; active: boolean; version?: number | null; label: string }) {
+export function StatusToggle({ kind, id, active, version = null, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet"; id: string; active: boolean; version?: number | null; label: string }) {
   const desired = !active;
   const action = toggleCatalogueStatusAction.bind(null, kind, id, desired, version);
   const [state, formAction, pending] = useActionState(action, idle);
@@ -44,7 +45,7 @@ export function StatusToggle({ kind, id, active, version = null, label }: { kind
   </div>;
 }
 
-export function DeleteButton({ kind, id, label }: { kind: "flower" | "zone" | "wrapping"; id: string; label: string }) {
+export function DeleteButton({ kind, id, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet"; id: string; label: string }) {
   const action = deleteCatalogueItemAction.bind(null, kind, id);
   const [state, formAction, pending] = useActionState(action, idle);
   function confirmDelete(event: FormEvent<HTMLFormElement>) {
@@ -56,7 +57,7 @@ export function DeleteButton({ kind, id, label }: { kind: "flower" | "zone" | "w
   </div>;
 }
 
-export function PhotoUpload({ kind, value, onUploaded }: { kind: "flowers" | "wrapping"; value: string; onUploaded: (path: string) => void }) {
+export function PhotoUpload({ kind, value, onUploaded }: { kind: "flowers" | "wrapping" | "ready-made"; value: string; onUploaded: (path: string) => void }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -196,5 +197,42 @@ export function WrappingOptionForm({ initialOption = null }: { initialOption?: W
     </section>
     <ActionFeedback state={state} />
     <div className="admin-form-actions"><AdminSubmitButton>{initialOption ? "Save wrapping style" : "Add wrapping style"}</AdminSubmitButton><Link className="button button--outline" href="/admin/wrapping">Cancel</Link></div>
+  </form>;
+}
+
+export function ReadyMadeBouquetForm({
+  flowers,
+  wrapping,
+}: {
+  flowers: Array<Pick<FlowerRow, "id" | "name" | "unit_price_minor" | "is_available">>;
+  wrapping: Array<Pick<WrappingOptionRow, "id" | "name" | "price_minor" | "is_active">>;
+}) {
+  const router = useRouter();
+  const [photoPath, setPhotoPath] = useState("");
+  const [state, formAction] = useActionState(createReadyMadeBouquetAction, idle);
+
+  useEffect(() => {
+    if (state.status === "success") router.push("/admin/bouquets");
+  }, [router, state.status]);
+
+  return <form className="admin-editor-form" action={formAction}>
+    <div className="admin-form-grid">
+      <label>Bouquet name<input className="field" name="name" required maxLength={100} placeholder="Blush Garden" /></label>
+      <label>Wrapping style<select className="field" name="wrapping_option_id" required defaultValue=""><option value="" disabled>Choose wrapping</option>{wrapping.filter((option) => option.is_active).map((option) => <option value={option.id} key={option.id}>{option.name} · {option.price_minor === null ? "no separate price" : new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR" }).format(option.price_minor / 100)}</option>)}</select></label>
+      <label className="admin-form-span">Description<textarea className="field admin-textarea" name="description" required maxLength={500} placeholder="Describe this arrangement for customers." /></label>
+      <label className="admin-check-field"><input name="is_active" type="checkbox" defaultChecked /> Show this bouquet to customers</label>
+    </div>
+    <section className="admin-photo-field"><h2>Bouquet photo</h2><input type="hidden" name="photo_path" value={photoPath} />
+      <PhotoUpload kind="ready-made" value={photoPath} onUploaded={setPhotoPath} />
+      {!photoPath && <p className="admin-form-message admin-form-message--error">Upload a bouquet image before saving.</p>}
+    </section>
+    <section className="admin-photo-field"><h2>Flowers and greenery</h2><p className="admin-field-hint">Add up to eight flower or greenery types. Leave unused rows blank. Prices are calculated from current catalogue prices.</p>
+      <div className="ready-bouquet-ingredient-editor">{Array.from({ length: 8 }, (_, index) => <div className="ready-bouquet-ingredient-row" key={index}>
+        <label>Flower {index + 1}<select className="field" name={`flower_${index}`} defaultValue=""><option value="">Choose a flower</option>{flowers.filter((flower) => flower.is_available).map((flower) => <option value={flower.id} key={flower.id}>{flower.name} · {new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR" }).format(flower.unit_price_minor / 100)} / stem</option>)}</select></label>
+        <label>Stems<input className="field" type="number" name={`quantity_${index}`} min="1" max="50" step="1" defaultValue={index === 0 ? 3 : ""} /></label>
+      </div>)}</div>
+    </section>
+    <ActionFeedback state={state} />
+    <div className="admin-form-actions"><AdminSubmitButton>Add ready-made bouquet</AdminSubmitButton><Link className="button button--outline" href="/admin/bouquets">Cancel</Link></div>
   </form>;
 }

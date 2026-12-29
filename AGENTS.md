@@ -1,4 +1,4 @@
-# Bouquet Builder — Project Instructions
+# CRELORA — Project Instructions
 
 Project Overview
 A mobile-first flower bouquet customization

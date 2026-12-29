@@ -56,6 +56,8 @@ function refreshCatalogue() {
   revalidatePath("/admin/flowers");
   revalidatePath("/admin/zones");
   revalidatePath("/admin/wrapping");
+  revalidatePath("/admin/bouquets");
+  revalidatePath("/bouquets");
   revalidatePath("/flowers");
   revalidatePath("/");
 }
@@ -123,7 +125,7 @@ export async function updateFlowerAction(id: string, _previous: AdminActionState
 }
 
 export async function toggleCatalogueStatusAction(
-  kind: "flower" | "zone" | "wrapping",
+  kind: "flower" | "zone" | "wrapping" | "ready-bouquet",
   id: string,
   targetActive: boolean,
   version: number | null,
@@ -144,8 +146,11 @@ export async function toggleCatalogueStatusAction(
   } else if (kind === "zone") {
     result = await supabase.from("delivery_zones").update({ is_active: targetActive })
       .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
-  } else {
+  } else if (kind === "wrapping") {
     result = await supabase.from("wrapping_options").update({ is_active: targetActive })
+      .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
+  } else {
+    result = await supabase.from("ready_made_bouquets").update({ is_active: targetActive })
       .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
   }
 
@@ -156,7 +161,7 @@ export async function toggleCatalogueStatusAction(
 }
 
 export async function deleteCatalogueItemAction(
-  kind: "flower" | "zone" | "wrapping",
+  kind: "flower" | "zone" | "wrapping" | "ready-bouquet",
   id: string,
   _previous: AdminActionState,
   _formData: FormData,
@@ -166,7 +171,7 @@ export async function deleteCatalogueItemAction(
   await requireAdmin();
   if (!UUID_PATTERN.test(id)) return INVALID;
   const supabase = await createSupabaseServerClient();
-  const table = kind === "flower" ? "flowers" : kind === "zone" ? "delivery_zones" : "wrapping_options";
+  const table = kind === "flower" ? "flowers" : kind === "zone" ? "delivery_zones" : kind === "wrapping" ? "wrapping_options" : "ready_made_bouquets";
   const { data, error } = await supabase.from(table).delete().eq("id", id).select("id").maybeSingle();
 
   if (error) {
@@ -229,6 +234,58 @@ export async function createWrappingOptionAction(_previous: AdminActionState, fo
   if (error) return databaseFailure("wrapping option create", error);
   refreshCatalogue();
   return { status: "success", message: "Wrapping option added." };
+}
+
+export async function createReadyMadeBouquetAction(_previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  await requireAdmin();
+  const name = requiredText(formData, "name", 100);
+  const description = requiredText(formData, "description", 500);
+  const photoPath = text(formData, "photo_path");
+  const wrappingId = text(formData, "wrapping_option_id");
+  if (!name || !description || !validPhotoPath(photoPath) || !UUID_PATTERN.test(wrappingId)) return INVALID;
+
+  const items: Array<{ flower_id: string; quantity: number }> = [];
+  for (let index = 0; index < 8; index += 1) {
+    const flowerId = text(formData, `flower_${index}`);
+    const quantityText = text(formData, `quantity_${index}`);
+    if (!flowerId && !quantityText) continue;
+    const quantity = parsePositiveInteger(quantityText);
+    if (!UUID_PATTERN.test(flowerId) || !quantity || quantity > 50) return INVALID;
+    items.push({ flower_id: flowerId, quantity });
+  }
+  if (items.length === 0 || new Set(items.map((item) => item.flower_id)).size !== items.length) return INVALID;
+
+  const supabase = await createSupabaseServerClient();
+  const [flowers, wrapping] = await Promise.all([
+    supabase.from("flowers").select("id").in("id", items.map((item) => item.flower_id)).eq("is_available", true),
+    supabase.from("wrapping_options").select("id").eq("id", wrappingId).eq("is_active", true).maybeSingle(),
+  ]);
+  if (flowers.error || wrapping.error) return databaseFailure("ready-made bouquet validation", flowers.error ?? wrapping.error);
+  if (flowers.data?.length !== items.length || !wrapping.data) return INVALID;
+
+  const bouquet = await supabase.from("ready_made_bouquets").insert({
+    name,
+    description,
+    photo_path: photoPath,
+    wrapping_option_id: wrappingId,
+    is_active: false,
+  }).select("id").single();
+  if (bouquet.error || !bouquet.data) return databaseFailure("ready-made bouquet create", bouquet.error);
+
+  const { error } = await supabase.from("ready_made_bouquet_items").insert(items.map((item) => ({ ...item, bouquet_id: bouquet.data.id })));
+  if (error) {
+    await supabase.from("ready_made_bouquets").delete().eq("id", bouquet.data.id);
+    return databaseFailure("ready-made bouquet ingredients create", error);
+  }
+  if (formData.get("is_active") === "on") {
+    const activated = await supabase.from("ready_made_bouquets").update({ is_active: true }).eq("id", bouquet.data.id).select("id").maybeSingle();
+    if (activated.error || !activated.data) {
+      await supabase.from("ready_made_bouquets").delete().eq("id", bouquet.data.id);
+      return databaseFailure("ready-made bouquet publish", activated.error);
+    }
+  }
+  refreshCatalogue();
+  return { status: "success", message: "Ready-made bouquet added." };
 }
 
 export async function updateWrappingOptionAction(id: string, _previous: AdminActionState, formData: FormData): Promise<AdminActionState> {

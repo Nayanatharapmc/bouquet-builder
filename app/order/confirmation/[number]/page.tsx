@@ -4,7 +4,7 @@ import { PageFrame } from "@/components/site-shell";
 import { ConfirmationScreen } from "@/components/customer/confirmation-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 
-export const metadata = { title: "Order received | Bouquet Builder", robots: { index: false, follow: false } };
+export const metadata = { title: "Order received | CRELORA", robots: { index: false, follow: false } };
 export default function OrderConfirmationPage({ params }: { params: Promise<{ number: string }> }) {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Loading your confirmation…" />}><ConfirmationContent params={params} /></Suspense></PageFrame>;
 }

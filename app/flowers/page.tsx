@@ -4,7 +4,7 @@ import { FlowerCatalogue } from "@/components/customer/flower-catalogue";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { getCustomerChoices } from "@/lib/customer/catalogue";
 
-export const metadata = { title: "Flower Catalogue | Bouquet Builder", description: "Browse available flowers and current per-stem prices in LKR." };
+export const metadata = { title: "Flower Catalogue | CRELORA", description: "Browse available flowers and current per-stem prices in LKR." };
 
 export default function FlowersPage() {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Loading the flower collection…" />}><FlowerCatalogueContent /></Suspense></PageFrame>;

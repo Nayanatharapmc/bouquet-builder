@@ -1,12 +1,12 @@
-# Bouquet Builder: Functional Specification Document (FSD)
+# CRELORA: Functional Specification Document (FSD)
 
 ## 1. Purpose and Scope
 
-This document describes how Bouquet Builder will be implemented, based on the Business Requirements Document. It covers the architecture, tech stack with reasoning, database design, API specifications, business rules and deployment. It is written for the two founders, who will build and run the product.
+This document describes how CRELORA will be implemented, based on the Business Requirements Document. It covers the architecture, tech stack with reasoning, database design, API specifications, business rules and deployment. It is written for the two founders, who will build and run the product.
 
 ## 2. Architecture Overview
 
-Bouquet Builder is a single application: one codebase containing the customer website, the admin area and the back-end API, backed by one PostgreSQL database and a few third-party services.
+CRELORA is a single application: one codebase containing the customer website, the admin area and the back-end API, backed by one PostgreSQL database and a few third-party services.
 
 Reasoning: two people cannot maintain many separate services. One codebase is quicker to build, easier to test and simpler to fix during the graduation rush. It can be split later if the business grows.
 

@@ -4,7 +4,7 @@ import { DeliveryScreen } from "@/components/customer/delivery-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { getCustomerChoices } from "@/lib/customer/catalogue";
 
-export const metadata = { title: "Delivery details | Bouquet Builder" };
+export const metadata = { title: "Delivery details | CRELORA" };
 
 export default function DeliveryPage() {
   return <PageFrame><Suspense fallback={<CustomerPageLoading label="Loading delivery options…" />}><DeliveryContent /></Suspense></PageFrame>;
