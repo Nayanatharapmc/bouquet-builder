@@ -45,6 +45,23 @@ export async function saveSettingsAction(_previous: AdminActionState, formData: 
   return { status: "success", message: "Settings saved. New orders use them straight away." };
 }
 
+export async function saveBankAccountAction(_previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  await requireAdmin();
+  const account = {
+    singleton: true, is_enabled: formData.get("is_enabled") === "on", bank_name: text(formData, "bank_name"), branch: text(formData, "branch"),
+    account_name: text(formData, "account_name"), account_number: text(formData, "account_number").replace(/[\s-]/g, ""),
+  };
+  if (!/^\d{5,20}$/.test(account.account_number)) return { status: "error", message: "Enter the account number using 5 to 20 digits." };
+  if ([account.bank_name, account.branch].some((value) => value.length < 2 || value.length > 80) || account.account_name.length < 2 || account.account_name.length > 120) {
+    return { status: "error", message: "Enter the account name, bank and branch." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from("bank_account").upsert(account).select("singleton").maybeSingle();
+  if (error || !data) return failure("bank account save", error);
+  revalidatePath("/admin/settings");
+  return { status: "success", message: account.is_enabled ? "Saved. Customers can now pay by bank transfer." : "Saved. Bank transfer is switched off for customers." };
+}
+
 export async function saveTimeSlotAction(id: string | null, _previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
   await requireAdmin();
   const name = text(formData, "name");

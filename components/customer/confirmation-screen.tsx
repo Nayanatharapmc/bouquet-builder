@@ -5,9 +5,9 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { getPaymentStatusAction, startOnlinePaymentAction } from "@/app/payment-actions";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
 import { useBouquetStore } from "@/components/customer/bouquet-store";
-import type { CustomerQuote } from "@/app/customer-actions";
+import type { CustomerQuote, PaymentMethod } from "@/app/customer-actions";
 
-type Confirmation = { orderNumber: number; deliveryDate: string; slotLabel: string; quote: CustomerQuote | null; paymentMethod?: "cod" | "online"; trackingToken?: string; openPayment?: boolean };
+type Confirmation = { orderNumber: number; deliveryDate: string; slotLabel: string; quote: CustomerQuote | null; paymentMethod?: PaymentMethod; trackingToken?: string; openPayment?: boolean };
 const confirmationKey = "bouquet-builder-last-order-v1";
 const progress = [
   ["received", "Order received", "Your order is with our florists."],

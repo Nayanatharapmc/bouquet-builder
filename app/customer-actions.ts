@@ -16,11 +16,12 @@ export type CustomerQuote = {
   wrappingPriceMinor: number; serviceChargeMinor: number; wrappingServiceChargeMinor: number;
   deliveryFeeMinor: number; grandTotalMinor: number; zoneName: string; wrappingName: string | null;
 };
+export type PaymentMethod = "cod" | "online" | "bank_transfer";
 export type CustomerOrderState = {
   status: "idle" | "success" | "price_changed" | "error";
   message: string;
   orderNumber?: number;
-  paymentMethod?: "cod" | "online";
+  paymentMethod?: PaymentMethod;
   quote?: CustomerQuote;
   deliveryDate?: string;
   slotLabel?: string;
@@ -106,7 +107,8 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
   const isGift = formData.get("is_gift") === "yes";
   const recipientName = String(formData.get("recipient_name") ?? "").trim();
   const recipientPhone = String(formData.get("recipient_phone") ?? "").replace(/[\s()-]/g, "");
-  const paymentMethod = formData.get("payment_method") === "online" ? "online" : "cod";
+  const chosenMethod = formData.get("payment_method");
+  const paymentMethod: PaymentMethod = chosenMethod === "online" || chosenMethod === "bank_transfer" ? chosenMethod : "cod";
   const idempotencyKey = String(formData.get("idempotency_key") ?? "");
   const trackingToken = String(formData.get("tracking_token") ?? "");
   const expectedTotal = Number(formData.get("expected_total_minor"));
@@ -121,8 +123,8 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
   if (isGift && (recipientName.length < 2 || recipientName.length > 120 || !/^\+?[0-9]{9,15}$/.test(recipientPhone))) {
     return { ...emptyOrderState, status: "error", message: "Add the name and phone number of the person receiving the flowers." };
   }
-  if (isGift && paymentMethod !== "online") {
-    return { ...emptyOrderState, status: "error", message: "Gifts are paid online, so the person receiving the flowers is never asked to pay." };
+  if (isGift && paymentMethod === "cod") {
+    return { ...emptyOrderState, status: "error", message: "Gifts are paid for before delivery, so the person receiving the flowers is never asked to pay." };
   }
   if (paymentMethod === "online" && !readPayHereConfig(process.env)) {
     return { ...emptyOrderState, status: "error", message: "Online payment isn’t available right now. Please try again later." };
@@ -154,7 +156,7 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
     await queueOrderConfirmation(trackingToken);
     after(sendDueEmails);
     const savedQuote = result.quote === undefined ? null : asRecord(result.quote);
-    return { status: "success", message: "Your bouquet is on its way to being made.", orderNumber: Number(result.orderNumber), paymentMethod: result.paymentMethod === "online" ? "online" : "cod", deliveryDate: String(result.deliveryDate), slotLabel: String(result.slotLabel), ...(savedQuote ? { quote: savedQuote as unknown as CustomerQuote } : {}) };
+    return { status: "success", message: "Your bouquet is on its way to being made.", orderNumber: Number(result.orderNumber), paymentMethod: result.paymentMethod as PaymentMethod, deliveryDate: String(result.deliveryDate), slotLabel: String(result.slotLabel), ...(savedQuote ? { quote: savedQuote as unknown as CustomerQuote } : {}) };
   } catch (error) {
     console.error("Order placement failed", error);
     return { ...emptyOrderState, status: "error", message: "We couldn’t place your order just now. Your bouquet is saved here; please try again." };

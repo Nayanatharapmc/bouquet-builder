@@ -29,6 +29,7 @@ export function canCancelOrder(status: OrderStatus): boolean {
 
 const PAYMENT_STATUS_LABELS: Record<string, string> = {
   unpaid_on_delivery: "Collect cash on delivery",
+  under_review: "Receipt to check",
   paid: "Paid",
   expired: "Not paid in time",
   refund_due: "Refund due",
@@ -38,5 +39,5 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
 
 export function paymentLabel(method: string, status: string): string {
   const label = PAYMENT_STATUS_LABELS[status] ?? "Not paid yet";
-  return method === "cod" ? label : `${label} (online)`;
+  return method === "cod" ? label : `${label} (${method === "bank_transfer" ? "bank transfer" : "online"})`;
 }

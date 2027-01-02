@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(25);
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, created_at, updated_at) values
   ('70000000-0000-4000-8000-000000000001', 'email-founder@test.invalid', 'authenticated', 'authenticated', '', now(), now(), now()),
   ('70000000-0000-4000-8000-000000000002', 'email-member@test.invalid', 'authenticated', 'authenticated', '', now(), now(), now());
@@ -56,5 +56,25 @@ update public.orders set paid_at = now() where id = '70000000-0000-4000-8000-000
 select set_config('test.claim', public.claim_order_emails(5)::text, true);
 select is(jsonb_array_length(current_setting('test.claim')::jsonb), 1, 'an order paid late still gets its email');
 select is(current_setting('test.claim')::jsonb->0->>'paidOnline', 'true', 'an order paid in advance is not asked for cash');
+
+-- A bank transfer is emailed only once an admin confirms it
+delete from public.email_outbox;
+insert into public.orders (id, idempotency_key, tracking_token_hash, customer_name, phone, email, address, zone_name_snapshot, delivery_date,
+  slot_label_snapshot, flowers_total_minor, wrapping_service_charge_minor, delivery_fee_minor, grand_total_minor, payment_method, payment_status, order_status, payment_expires_at)
+values ('70000000-0000-4000-8000-000000000013', gen_random_uuid(), encode(extensions.digest(repeat('3', 36), 'sha256'), 'hex'),
+  'Customer', '0771234567', 'c@example.test', 'Road', 'Zone', '2099-03-01', 'Slot', 1000, 0, 0, 1000, 'bank_transfer', 'awaiting_payment', 'awaiting_payment', now() + interval '3 hours');
+select public.queue_order_confirmation(repeat('3', 36));
+select is(public.claim_order_emails(5), '[]'::jsonb, 'a transfer without a receipt is not emailed');
+update public.orders set payment_status = 'under_review', receipt_path = 'a/b.jpg', receipt_uploaded_at = now(), payment_expires_at = 'infinity' where id = '70000000-0000-4000-8000-000000000013';
+select is(public.claim_order_emails(5), '[]'::jsonb, 'a receipt waiting for an admin is not emailed');
+select set_config('request.jwt.claim.sub', '70000000-0000-4000-8000-000000000001', true);
+select public.admin_review_bank_transfer('70000000-0000-4000-8000-000000000013', 'a/b.jpg', false, 'Wrong amount');
+select is(public.claim_order_emails(5), '[]'::jsonb, 'a refused receipt is not emailed');
+update public.orders set payment_status = 'under_review', payment_expires_at = 'infinity' where id = '70000000-0000-4000-8000-000000000013';
+update public.email_outbox set created_at = now() - interval '3 days';
+select is(public.admin_review_bank_transfer('70000000-0000-4000-8000-000000000013', 'a/b.jpg', true, null)->>'ok', 'true', 'an admin confirms the transfer');
+select set_config('test.claim', public.claim_order_emails(5)::text, true);
+select is(jsonb_array_length(current_setting('test.claim')::jsonb), 1, 'a confirmed transfer is emailed, even days after the order');
+select is(current_setting('test.claim')::jsonb->0->>'paidOnline', 'true', 'its email asks for no cash');
 select * from finish();
 rollback;
