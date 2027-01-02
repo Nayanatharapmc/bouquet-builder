@@ -64,7 +64,7 @@ select is((public.place_bouquet_order(
   current_setting('test.delivery_date')::date, '40000000-0000-4000-8000-000000000004',
   'Test Customer', '0771234567', 'customer@example.test', '12 Test Road, Colombo', 'All the best!',
   '40000000-0000-4000-8000-000000000007', '40000000-0000-4000-8000-000000000008', 30000
-)->>'code', 'FLOWER_LIMIT', 'per-flower stem limit blocks a second over-limit order');
+)->>'code'), 'FLOWER_LIMIT', 'per-flower stem limit blocks a second over-limit order');
 select is((select order_count from public.daily_order_counts where delivery_date = current_setting('test.delivery_date')::date), 1, 'rejected over-limit order changes no daily counters');
 
 select * from finish();

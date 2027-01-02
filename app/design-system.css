@@ -410,3 +410,29 @@ h1, h2, h3, p { margin-top: 0; }
 .flower-card__image{height:255px;background-color:#f5eee8;background-size:contain;background-repeat:no-repeat;background-position:center}
 .ready-bouquet-card__image{height:345px;background-color:#f5eee8;background-size:contain;background-repeat:no-repeat;background-position:center}
 @media(max-width:640px){.flower-card__image{height:190px}.ready-bouquet-card__image{height:300px}}
+
+/* Admin order management */
+.admin-filter-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:0 0 22px}
+.admin-filter-bar label{display:grid;gap:7px;font-size:13px;font-weight:600}
+.admin-filter-bar .field{min-height:45px;min-width:180px;border:1px solid #dcd2c8;border-radius:7px;background:white;padding:10px 12px;color:var(--ink);font:inherit;font-weight:400}
+.admin-filter-bar .admin-text-action{padding:12px 0;font-size:13px}
+.admin-cell-note{display:block;margin-top:3px;color:var(--muted);font-weight:400}
+.admin-order-badge{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--sage-pale);color:#46543f;font-size:12px;font-weight:600;white-space:nowrap}
+.admin-order-badge--received{background:#f8e3e0;color:var(--burgundy)}
+.admin-order-badge--cancelled{background:#ece8e2;color:#68645e}
+.admin-pagination{display:flex;gap:18px;align-items:center;margin-top:18px;font-size:13px}
+.admin-order-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 26px}
+.admin-order-cancel{padding:12px 16px;border:1px solid #d9b3b6;border-radius:8px;background:white;color:#9f4352;font:inherit;font-size:13px;cursor:pointer}
+.admin-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.admin-order-card{padding:22px;border:1px solid var(--line);border-radius:13px;background:var(--paper);font-size:14px}
+.admin-order-card--wide{grid-column:1/-1}
+.admin-order-card h2,.admin-list-title{font:400 22px var(--font-editorial);margin:0 0 14px}
+.admin-order-card h3{font-size:13px;margin:20px 0 5px}
+.admin-order-card dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;margin:0}
+.admin-order-card dt{color:var(--muted)}
+.admin-order-card dd{margin:0;overflow-wrap:anywhere}
+.admin-order-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.admin-order-lines>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.admin-order-lines>.admin-order-total{border-bottom:0;font-size:16px}
+.admin-list-note{color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:640px){.admin-order-grid{grid-template-columns:1fr}.admin-nav{min-width:0;overflow-x:auto}}

@@ -79,6 +79,8 @@ npx supabase test db
 
 The local seed configures the time slots and order rules. In a hosted project, configure one `settings` row and active `time_slots` through the trusted Supabase SQL editor before accepting orders. The slot availability function creates per-date capacity rows on demand, using the daily order limit as the default; an existing `delivery_slot_inventory` row is respected as a custom capacity override.
 
+`supabase/tests/admin_orders.test.sql` checks that only active admins can read orders and the shopping list, that statuses move one step at a time, that cancelling is allowed only before flowers are bought, and that cancelling frees the daily, slot, and flower-stem capacity.
+
 ## Hosted project
 
 Use a separate development/staging Supabase project. Review the migration target carefully before applying migrations; do not use `supabase db reset --linked` on production because remote reset is destructive. Apply versioned migrations to a non-production project with the Supabase migration workflow, then use its URL and publishable key in that environment's `.env.local`/deployment settings.

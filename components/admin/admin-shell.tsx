@@ -4,6 +4,8 @@ import { signOutAdminAction } from "@/app/admin/auth-actions";
 
 const sections = [
   { href: "/admin", label: "Overview", icon: "⌂" },
+  { href: "/admin/orders", label: "Orders", icon: "☰" },
+  { href: "/admin/shopping-list", label: "Shopping list", icon: "✓" },
   { href: "/admin/flowers", label: "Flowers & prices", icon: "✿" },
   { href: "/admin/zones", label: "Delivery zones", icon: "⌖" },
   { href: "/admin/wrapping", label: "Wrapping styles", icon: "◇" },
