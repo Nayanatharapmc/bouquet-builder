@@ -33,16 +33,17 @@ export async function getAdminOrders({ status, date, page }: { status: OrderStat
 export async function getAdminOrder(id: string) {
   await requireAdmin();
   const db = await createSupabaseServerClient();
-  const [order, items] = await Promise.all([
+  const [order, items, email] = await Promise.all([
     db.from("orders").select(DETAIL_COLUMNS).eq("id", id).maybeSingle(),
     db.from("order_items").select("id, flower_name_snapshot, flower_colour_snapshot, quantity, unit_price_minor, line_total_minor").eq("order_id", id).order("flower_name_snapshot"),
+    db.from("email_outbox").select("status").eq("order_id", id).maybeSingle(),
   ]);
-  const error = order.error ?? items.error;
+  const error = order.error ?? items.error ?? email.error;
   if (error) {
     console.error("Admin order query failed", error);
     throw new Error("The order could not be loaded. Please try again.");
   }
-  return order.data ? { ...order.data, items: items.data ?? [] } : null;
+  return order.data ? { ...order.data, items: items.data ?? [], emailStatus: email.data?.status ?? null } : null;
 }
 
 export async function getShoppingList(date: string) {

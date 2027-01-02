@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { sendDueEmails } from "@/lib/email/outbox";
 import { readPayHereConfig, verifyNotification } from "@/lib/payments/payhere";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -21,6 +23,7 @@ export async function POST(request: Request) {
     if (data !== "paid" && data !== "already_recorded" && data !== "not_paid" && data !== "pending") {
       console.warn(`PayHere notification for order ${notification.orderNumber} needs attention: ${data}`);
     }
+    if (data === "paid") after(sendDueEmails);
     return new Response("OK");
   } catch (error) {
     console.error("PayHere notification could not be recorded", error);

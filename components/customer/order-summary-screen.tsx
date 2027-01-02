@@ -59,7 +59,7 @@ export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: 
 
   useEffect(() => {
     if (orderState.status === "success" && orderState.orderNumber) {
-      const confirmation = { orderNumber: orderState.orderNumber, deliveryDate: orderState.deliveryDate, slotLabel: orderState.slotLabel, quote: orderState.quote ?? quote, paymentMethod: orderState.paymentMethod, ...(orderState.paymentMethod === "online" ? { trackingToken: checkoutAttempt.trackingToken, openPayment: true } : {}) };
+      const confirmation = { orderNumber: orderState.orderNumber, deliveryDate: orderState.deliveryDate, slotLabel: orderState.slotLabel, quote: orderState.quote ?? quote, paymentMethod: orderState.paymentMethod, trackingToken: checkoutAttempt.trackingToken, ...(orderState.paymentMethod === "online" ? { openPayment: true } : {}) };
       window.sessionStorage.setItem("bouquet-builder-last-order-v1", JSON.stringify(confirmation));
       // The cart is kept until an online payment succeeds, so a later checkout needs a fresh key.
       window.sessionStorage.removeItem(attemptStorageKey);

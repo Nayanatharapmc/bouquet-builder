@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { queueOrderConfirmation, sendDueEmails } from "@/lib/email/outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { readPayHereConfig } from "@/lib/payments/payhere";
 import type { Json } from "@/types/database.types";
@@ -149,6 +151,8 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
       }
       return { ...emptyOrderState, status: "error", message: typeof result?.message === "string" ? result.message : "We couldn’t place your order. Please try again." };
     }
+    await queueOrderConfirmation(trackingToken);
+    after(sendDueEmails);
     const savedQuote = result.quote === undefined ? null : asRecord(result.quote);
     return { status: "success", message: "Your bouquet is on its way to being made.", orderNumber: Number(result.orderNumber), paymentMethod: result.paymentMethod === "online" ? "online" : "cod", deliveryDate: String(result.deliveryDate), slotLabel: String(result.slotLabel), ...(savedQuote ? { quote: savedQuote as unknown as CustomerQuote } : {}) };
   } catch (error) {

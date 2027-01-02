@@ -32,6 +32,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         <dt>Name</dt><dd>{order.customer_name}</dd>
         <dt>Phone</dt><dd><a href={`tel:${order.phone}`}>{order.phone}</a></dd>
         <dt>Email</dt><dd><a href={`mailto:${order.email}`}>{order.email}</a></dd>
+        {order.emailStatus && <><dt>Confirmation</dt><dd>{order.emailStatus === "sent" ? "Email sent" : order.emailStatus === "failed" ? "Email not sent yet; contact the customer if this doesn’t change" : "Email waiting to be sent"}</dd></>}
         <dt>Payment</dt><dd>{paymentLabel(order.payment_method, order.payment_status)}</dd>
       </dl></section>
       <section className="admin-order-card admin-order-card--wide"><h2>Bouquet</h2>

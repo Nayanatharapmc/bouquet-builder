@@ -121,7 +121,7 @@ export function ConfirmationScreen({ orderNumber }: { orderNumber: number }) {
       <p className="confirmation-cod">{token ? "Your payment is confirmed. There is nothing to pay on delivery." : "Payment is due in cash when your bouquet arrives."}</p>
     </div>
     <section className="tracking-timeline"><span className="eyebrow">THE JOURNEY</span><h2>We’ll take it from here.</h2><ol>{progress.map(([key, title, description], index) => <li className={index === 0 ? "is-current" : ""} key={key}><span className="tracking-timeline__marker">{index === 0 ? "✓" : String(index + 1).padStart(2, "0")}</span><div><strong>{title}</strong><small>{description}</small></div></li>)}</ol></section>
-    <div className="confirmation-actions"><Link className="button button--primary" href="/track">Track this order</Link><Link className="button button--outline" href="/builder">Build another bouquet</Link></div>
+    <div className="confirmation-actions"><Link className="button button--primary" href={details.trackingToken ? `/track/${details.trackingToken}` : "/track"}>Track this order</Link><Link className="button button--outline" href="/builder">Build another bouquet</Link></div>
     <p className="confirmation-help">Keep your order number and the phone number used at checkout to look up delivery progress.</p>
   </section>;
 }

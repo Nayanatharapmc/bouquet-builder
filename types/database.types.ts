@@ -106,8 +106,8 @@ export type Database = {
         { id?: string; order_id: string; provider?: string; provider_payment_id?: string; status_code: number; amount_minor: number; currency: string; method?: string | null; status_message?: string | null; outcome: string; created_at?: string }
       >;
       email_outbox: Table<
-        { id: string; order_id: string; kind: string; status: "pending" | "sending" | "sent" | "failed"; attempts: number; last_error: string | null; created_at: string; updated_at: string },
-        { id?: string; order_id: string; kind: string; status?: "pending" | "sending" | "sent" | "failed"; attempts?: number; last_error?: string | null; created_at?: string; updated_at?: string }
+        { id: string; order_id: string; kind: string; status: "pending" | "sending" | "sent" | "failed"; attempts: number; last_error: string | null; tracking_token: string | null; next_attempt_at: string; created_at: string; updated_at: string },
+        { id?: string; order_id: string; kind: string; status?: "pending" | "sending" | "sent" | "failed"; attempts?: number; last_error?: string | null; tracking_token?: string | null; next_attempt_at?: string; created_at?: string; updated_at?: string }
       >;
     };
     Views: Record<string, never>;
@@ -121,6 +121,9 @@ export type Database = {
       track_order_by_number: { Args: { p_order_number: number; p_phone: string }; Returns: Json };
       track_order_by_token: { Args: { p_tracking_token: string }; Returns: Json };
       admin_set_order_status: { Args: { p_order_id: string; p_expected_status: string; p_new_status: string }; Returns: Json };
+      queue_order_confirmation: { Args: { p_tracking_token: string }; Returns: undefined };
+      claim_order_emails: { Args: { p_limit: number }; Returns: Json };
+      finish_order_email: { Args: { p_id: string; p_error: string | null }; Returns: undefined };
       admin_save_settings: { Args: { p_daily_order_limit: number; p_day_before_cutoff: string; p_service_charge_mode: string; p_service_charge_value: number; p_expected_updated_at: string | null }; Returns: Json };
       admin_shopping_list: { Args: { p_delivery_date: string }; Returns: Array<{ flower_name: string; flower_colour: string | null; flower_type: string | null; total_stems: number; stems_to_buy: number; order_count: number }> };
     };
