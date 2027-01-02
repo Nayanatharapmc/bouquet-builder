@@ -39,3 +39,38 @@ export async function getPaymentStatusAction(trackingToken: string): Promise<str
     return null;
   }
 }
+
+export type BankTransfer = {
+  orderNumber: number; amountMinor: number; paymentStatus: string; orderStatus: string; note: string | null;
+  deliveryDate: string; slotLabel: string; expiresAt: string | null;
+  account: { bankName: string; branch: string; accountName: string; accountNumber: string } | null;
+};
+
+/** "unavailable" means it could not be read; null means there is no such order. */
+export async function getBankTransferAction(trackingToken: string): Promise<BankTransfer | null | "unavailable"> {
+  if (typeof trackingToken !== "string") return null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("get_bank_transfer", { p_tracking_token: trackingToken });
+    if (error) throw error;
+    return data as BankTransfer | null;
+  } catch (error) {
+    console.error("Bank transfer lookup failed", error);
+    return "unavailable";
+  }
+}
+
+/** Hands in a receipt that the browser has already put in private storage. */
+export async function submitReceiptAction(trackingToken: string, receiptPath: string): Promise<{ ok: boolean; message?: string }> {
+  const failure = { ok: false, message: "We couldn’t save your receipt. Please try again." };
+  if (typeof trackingToken !== "string" || typeof receiptPath !== "string") return failure;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("submit_transfer_receipt", { p_tracking_token: trackingToken, p_receipt_path: receiptPath });
+    if (error) throw error;
+    return (data as { ok: boolean; message?: string } | null) ?? failure;
+  } catch (error) {
+    console.error("Receipt could not be handed in", error);
+    return failure;
+  }
+}

@@ -26,9 +26,9 @@ Business Rules
 - Calculate totals using actual database prices.
 - Do not trust client-side pricing.
 - Support optional customer budgets.
-- Accept cash on delivery and online payment (PayHere).
-- Gifts to another person must be paid online, never on delivery.
-- Mark an order paid only from a verified PayHere notification.
+- Accept cash on delivery, bank transfer with a receipt, and online payment (PayHere).
+- Gifts to another person must be paid before delivery, never on delivery.
+- Mark an order paid only from a verified PayHere notification or an admin confirming a bank transfer.
 - Preserve order price snapshots.
 - Support delivery zones and time slots.
 

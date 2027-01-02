@@ -4,7 +4,7 @@ import { useActionState, useEffect, useMemo, useState, useSyncExternalStore } fr
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getBouquetQuoteAction, placeCustomerOrderAction, type CustomerOrderState, type CustomerQuote } from "@/app/customer-actions";
+import { getBouquetQuoteAction, placeCustomerOrderAction, type CustomerOrderState, type CustomerQuote, type PaymentMethod } from "@/app/customer-actions";
 import { useBouquetStore } from "@/components/customer/bouquet-store";
 import type { DeliveryZoneRow, WrappingOptionRow } from "@/types/database.types";
 
@@ -19,17 +19,23 @@ function subscribeAttempt(callback: () => void) {
 function getAttemptSnapshot() { return window.sessionStorage.getItem(attemptStorageKey) ?? ""; }
 function getServerAttemptSnapshot() { return ""; }
 
-function PlaceOrderButton({ confirming, disabled, online }: { confirming: boolean; disabled: boolean; online: boolean }) {
+const methodLabels: Record<PaymentMethod, { title: string; hint: string; button: string; confirm: string }> = {
+  cod: { title: "Cash on delivery", hint: "Pay when your fresh bouquet arrives.", button: "Place order · cash on delivery", confirm: "Confirm new total & place order" },
+  bank_transfer: { title: "Bank transfer", hint: "Transfer the total, then upload your receipt. We place your order once we’ve checked it.", button: "Continue to bank details", confirm: "Confirm new total & continue" },
+  online: { title: "Pay online now", hint: "Card or mobile wallet, through PayHere.", button: "Continue to secure payment", confirm: "Confirm new total & pay online" },
+};
+
+function PlaceOrderButton({ confirming, disabled, method }: { confirming: boolean; disabled: boolean; method: PaymentMethod }) {
   const { pending } = useFormStatus();
-  return <button className="button button--primary place-order-button" type="submit" disabled={pending || disabled}>{pending ? "Placing your order…" : confirming ? `Confirm new total & ${online ? "pay online" : "place order"}` : online ? "Continue to secure payment" : "Place order · cash on delivery"}</button>;
+  return <button className="button button--primary place-order-button" type="submit" disabled={pending || disabled}>{pending ? "Placing your order…" : methodLabels[method][confirming ? "confirm" : "button"]}</button>;
 }
 
 function HiddenValue({ name, value }: { name: string; value: string | number }) { return <input type="hidden" name={name} value={value} />; }
 
-export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: { zones: DeliveryZoneRow[]; wrapping: WrappingOptionRow[]; onlinePaymentAvailable: boolean }) {
+export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable, bankTransferAvailable }: { zones: DeliveryZoneRow[]; wrapping: WrappingOptionRow[]; onlinePaymentAvailable: boolean; bankTransferAvailable: boolean }) {
   const router = useRouter();
   const { state, hydrated, setDetails, setGift } = useBouquetStore();
-  const [chosenMethod, setChosenMethod] = useState<"cod" | "online">("cod");
+  const [chosenMethod, setChosenMethod] = useState<PaymentMethod>("cod");
   const [quoteResult, setQuoteResult] = useState<{ key: string; quote?: CustomerQuote; message?: string } | null>(null);
   const attemptSnapshot = useSyncExternalStore(subscribeAttempt, getAttemptSnapshot, getServerAttemptSnapshot);
   const [orderState, formAction] = useActionState(placeCustomerOrderAction, idle);
@@ -59,6 +65,13 @@ export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: 
 
   useEffect(() => {
     if (orderState.status === "success" && orderState.orderNumber) {
+      if (orderState.paymentMethod === "bank_transfer") {
+        // Kept so the tracking page on this device can lead back to the receipt upload.
+        window.localStorage.setItem("bouquet-builder-transfer-v1", JSON.stringify({ orderNumber: orderState.orderNumber, trackingToken: checkoutAttempt.trackingToken }));
+        window.sessionStorage.removeItem(attemptStorageKey);
+        router.replace(`/order/pay/${checkoutAttempt.trackingToken}`);
+        return;
+      }
       const confirmation = { orderNumber: orderState.orderNumber, deliveryDate: orderState.deliveryDate, slotLabel: orderState.slotLabel, quote: orderState.quote ?? quote, paymentMethod: orderState.paymentMethod, ...(orderState.paymentMethod === "online" ? { trackingToken: checkoutAttempt.trackingToken, openPayment: true } : {}) };
       window.sessionStorage.setItem("bouquet-builder-last-order-v1", JSON.stringify(confirmation));
       // The cart is kept until an online payment succeeds, so a later checkout needs a fresh key.
@@ -77,8 +90,10 @@ export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: 
   const chosenZone = zones.find((zone) => zone.id === state.zoneId);
   const chosenWrap = wrapping.find((option) => option.id === state.wrappingId);
   const currentDetails = state.details ?? { name: "", phone: "", email: "", address: "" };
-  const gift = onlinePaymentAvailable ? state.gift : { isGift: false, recipientName: "", recipientPhone: "" };
-  const paymentMethod = onlinePaymentAvailable && (gift.isGift || chosenMethod === "online") ? "online" : "cod";
+  const prepaidMethods: PaymentMethod[] = [...(bankTransferAvailable ? ["bank_transfer" as const] : []), ...(onlinePaymentAvailable ? ["online" as const] : [])];
+  const gift = prepaidMethods.length ? state.gift : { isGift: false, recipientName: "", recipientPhone: "" };
+  const methods: PaymentMethod[] = gift.isGift ? prepaidMethods : ["cod", ...prepaidMethods];
+  const paymentMethod = methods.includes(chosenMethod) ? chosenMethod : methods[0];
   function updateDetail(key: keyof typeof currentDetails, value: string) {
     setDetails({ ...currentDetails, [key]: value });
   }
@@ -101,7 +116,7 @@ export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: 
         </section>
         <form className="summary-card customer-details-form" action={formAction}>
           <div className="summary-card__heading"><span>04</span><div><h2>Your contact details</h2><p>We’ll use these details to arrange delivery and help you track your order.</p></div></div>
-          {onlinePaymentAvailable && <label className="gift-toggle"><input type="checkbox" name="is_gift" value="yes" checked={gift.isGift} onChange={(event) => setGift({ ...gift, isGift: event.target.checked })} /><span><strong>This is a gift for someone else</strong><small>We’ll deliver to them, and they won’t be asked to pay.</small></span></label>}
+          {prepaidMethods.length > 0 && <label className="gift-toggle"><input type="checkbox" name="is_gift" value="yes" checked={gift.isGift} onChange={(event) => setGift({ ...gift, isGift: event.target.checked })} /><span><strong>This is a gift for someone else</strong><small>We’ll deliver to them, and they won’t be asked to pay. You pay before delivery.</small></span></label>}
           {gift.isGift && <div className="customer-details-grid">
             <label>Recipient’s name<input className="field" name="recipient_name" autoComplete="off" required minLength={2} maxLength={120} value={gift.recipientName} onChange={(event) => setGift({ ...gift, recipientName: event.target.value })} /></label>
             <label>Recipient’s phone number<input className="field" name="recipient_phone" autoComplete="off" type="tel" inputMode="tel" required maxLength={20} placeholder="077 123 4567" value={gift.recipientPhone} onChange={(event) => setGift({ ...gift, recipientPhone: event.target.value })} /></label>
@@ -112,16 +127,13 @@ export function OrderSummaryScreen({ zones, wrapping, onlinePaymentAvailable }: 
             <label>Email address<input className="field" name="email" autoComplete="email" type="email" required maxLength={254} value={currentDetails.email} onChange={(event) => updateDetail("email", event.target.value)} /></label>
             <label className="summary-card-span">{gift.isGift ? "Recipient’s delivery address" : "Delivery address"}<textarea className="field" name="address" autoComplete="street-address" required minLength={8} maxLength={500} rows={3} value={currentDetails.address} onChange={(event) => updateDetail("address", event.target.value)} /></label>
           </div>
-          {!onlinePaymentAvailable || gift.isGift ? <div className="cod-note"><span aria-hidden="true">✓</span><div>{gift.isGift ? <><strong>Pay online now</strong><small>Gifts are paid before delivery, by card or mobile wallet through PayHere.</small></> : <><strong>Cash on delivery</strong><small>Pay when your fresh bouquet arrives.</small></>}</div></div>
-            : <fieldset className="payment-choice"><legend>How would you like to pay?</legend>
-              <label className={paymentMethod === "cod" ? "is-selected" : ""}><input type="radio" name="payment_choice" checked={paymentMethod === "cod"} onChange={() => setChosenMethod("cod")} /><span><strong>Cash on delivery</strong><small>Pay when your fresh bouquet arrives.</small></span></label>
-              <label className={paymentMethod === "online" ? "is-selected" : ""}><input type="radio" name="payment_choice" checked={paymentMethod === "online"} onChange={() => setChosenMethod("online")} /><span><strong>Pay online now</strong><small>Card or mobile wallet, through PayHere.</small></span></label>
-            </fieldset>}
+          {methods.length === 1 ? <div className="cod-note"><span aria-hidden="true">✓</span><div><strong>{methodLabels[paymentMethod].title}</strong><small>{methodLabels[paymentMethod].hint}</small></div></div>
+            : <fieldset className="payment-choice"><legend>How would you like to pay?</legend>{methods.map((method) => <label className={paymentMethod === method ? "is-selected" : ""} key={method}><input type="radio" name="payment_choice" checked={paymentMethod === method} onChange={() => setChosenMethod(method)} /><span><strong>{methodLabels[method].title}</strong><small>{methodLabels[method].hint}</small></span></label>)}</fieldset>}
           <HiddenValue name="payment_method" value={paymentMethod} />
           <HiddenValue name="items" value={itemsJson} /><HiddenValue name="wrapping_id" value={state.wrappingId ?? ""} /><HiddenValue name="zone_id" value={state.zoneId} /><HiddenValue name="delivery_date" value={state.deliveryDate} /><HiddenValue name="slot_id" value={state.slotId} /><HiddenValue name="card_message" value={state.cardMessage} /><HiddenValue name="idempotency_key" value={checkoutAttempt.idempotencyKey} /><HiddenValue name="tracking_token" value={checkoutAttempt.trackingToken} /><HiddenValue name="expected_total_minor" value={quote.grandTotalMinor} />
           {orderState.status !== "idle" && <p className={`customer-form-message customer-form-message--${orderState.status === "success" ? "success" : orderState.status === "price_changed" ? "warning" : "error"}`} role={orderState.status === "error" ? "alert" : "status"}>{orderState.message}</p>}
           <div className="order-total-block"><span>Your total</span><strong>{lkr(quote.grandTotalMinor)}</strong><small>Includes flowers, wrapping and service, and delivery.</small></div>
-          <PlaceOrderButton online={paymentMethod === "online"} confirming={orderState.status === "price_changed"} disabled={!checkoutAttempt.idempotencyKey || !checkoutAttempt.trackingToken} />
+          <PlaceOrderButton method={paymentMethod} confirming={orderState.status === "price_changed"} disabled={!checkoutAttempt.idempotencyKey || !checkoutAttempt.trackingToken} />
           <p className="checkout-privacy-note">Your contact details are used to deliver this order and help you track it.</p>
         </form>
       </div>
