@@ -436,3 +436,37 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-order-lines>.admin-order-total{border-bottom:0;font-size:16px}
 .admin-list-note{color:var(--muted);font-size:12px;margin-top:12px}
 @media(max-width:640px){.admin-order-grid{grid-template-columns:1fr}.admin-nav{min-width:0;overflow-x:auto}}
+
+/* Online payment and gifts */
+.gift-toggle,.payment-choice label{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.gift-toggle input,.payment-choice input{margin:3px 0 0;accent-color:var(--burgundy)}
+.gift-toggle span,.payment-choice span{display:grid;gap:2px}
+.gift-toggle strong,.payment-choice strong{font-size:13px}
+.gift-toggle small,.payment-choice small{font-size:12px;color:var(--muted)}
+.payment-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;margin:0;padding:0}
+.payment-choice legend{font-size:12px;font-weight:650;padding:0;margin-bottom:7px}
+.payment-choice label.is-selected{border-color:var(--sage);background:var(--sage-pale)}
+.admin-order-badge--awaiting_payment{background:#f6ecd6;color:#80591b}
+.admin-refund-due{display:grid;gap:12px;justify-items:start;padding:16px 18px;margin:0 0 22px;border:1px solid #e3c9a0;border-radius:11px;background:#fdf6e9;font-size:14px}
+.admin-refund-due p{margin:0}
+@media(max-width:640px){.payment-choice{grid-template-columns:1fr}}
+
+/* Bank transfers */
+.bank-transfer-card{display:grid;gap:14px;margin:18px auto 0;max-width:680px;text-align:left}
+.bank-transfer-card h2{font:400 23px var(--font-editorial);margin:0}
+.bank-transfer-card dl{display:grid;margin:0}
+.bank-transfer-card dl>div{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:5px 0;border-bottom:1px solid var(--line)}
+.bank-transfer-card dt{font-size:13px;color:var(--muted)}
+.bank-transfer-card dd{display:flex;align-items:center;gap:10px;margin:0;text-align:right;font-size:14px;overflow-wrap:anywhere}
+.bank-transfer-card dd button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--paper);color:var(--burgundy);font:inherit;font-size:12px;cursor:pointer}
+.bank-transfer-card label{display:grid;gap:7px;font-size:13px;font-weight:650}
+.bank-transfer-card input[type=file]{padding:11px;height:auto}
+.bank-transfer-hint{margin:0;font-size:12px;color:var(--muted)}
+.admin-bank-title{margin:44px 0 6px}
+.admin-receipts-notice{padding:13px 16px;margin:0 0 20px;border:1px solid #e3c9a0;border-radius:11px;background:#fdf6e9;font-size:14px}
+.admin-receipt-review{display:grid;gap:13px;justify-items:start;padding:20px 22px;margin:0 0 22px;border:1px solid #e3c9a0;border-radius:13px;background:#fdf6e9;font-size:14px}
+.admin-receipt-review h2{font:400 22px var(--font-editorial);margin:0}
+.admin-receipt-review p{margin:0}
+.admin-receipt-file img{display:block;max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:8px;background:white}
+.admin-receipt-reject{display:flex;flex-wrap:wrap;align-items:end;gap:12px;width:100%}
+.admin-receipt-reject label{display:grid;gap:7px;flex:1;min-width:230px;font-size:13px;font-weight:600}
