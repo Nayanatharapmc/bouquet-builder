@@ -8,6 +8,22 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export async function markOrderRefundedAction(id: string, orderNumber: number, _previous: AdminActionState, _formData: FormData): Promise<AdminActionState> {
+  void _previous;
+  void _formData;
+  await requireAdmin();
+  if (!UUID_PATTERN.test(id) || !Number.isSafeInteger(orderNumber)) return { status: "error", message: "Check the order and try again." };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_mark_order_refunded", { p_order_number: orderNumber });
+  if (error || !data) {
+    if (error) console.error("Refund update failed", error);
+    return { status: "error", message: "We couldn’t update this order. Reload it and try again." };
+  }
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+  return { status: "success", message: "Refund recorded." };
+}
+
 export async function setOrderStatusAction(
   id: string,
   expected: OrderStatus,

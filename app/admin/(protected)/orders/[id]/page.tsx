@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OrderStatusActions } from "@/components/admin/order-status-actions";
+import { OrderStatusActions, RefundAction } from "@/components/admin/order-status-actions";
 import { getAdminOrder } from "@/lib/admin/orders";
 import { formatDeliveryDate, formatPlacedAt } from "@/lib/orders/dates";
 import { ORDER_STATUS_LABELS, paymentLabel, type OrderStatus } from "@/lib/orders/status";
@@ -19,14 +19,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     <p className="admin-kicker">PLACED {formatPlacedAt(order.created_at)}</p>
     <h1>Order #{order.order_number}</h1>
     <span className={`admin-order-badge admin-order-badge--${status}`}>{ORDER_STATUS_LABELS[status]}</span>
-    <OrderStatusActions id={order.id} orderNumber={order.order_number} status={status} />
+    <OrderStatusActions id={order.id} orderNumber={order.order_number} status={status} paidOnline={order.payment_method === "online" && order.payment_status === "paid"} />
+    {order.payment_status === "refund_due" && <RefundAction id={order.id} orderNumber={order.order_number} />}
     <div className="admin-order-grid">
       <section className="admin-order-card"><h2>Delivery</h2><dl>
+        {order.is_gift && <><dt>Gift for</dt><dd>{order.recipient_name}<br /><a href={`tel:${order.recipient_phone}`}>{order.recipient_phone}</a></dd></>}
         <dt>When</dt><dd>{formatDeliveryDate(order.delivery_date)}<br />{order.slot_label_snapshot}</dd>
         <dt>Zone</dt><dd>{order.zone_name_snapshot}</dd>
         <dt>Address</dt><dd className="admin-order-text">{order.address}</dd>
       </dl></section>
-      <section className="admin-order-card"><h2>Customer</h2><dl>
+      <section className="admin-order-card"><h2>{order.is_gift ? "Buyer" : "Customer"}</h2><dl>
         <dt>Name</dt><dd>{order.customer_name}</dd>
         <dt>Phone</dt><dd><a href={`tel:${order.phone}`}>{order.phone}</a></dd>
         <dt>Email</dt><dd><a href={`mailto:${order.email}`}>{order.email}</a></dd>

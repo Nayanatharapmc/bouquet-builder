@@ -23,10 +23,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     </form>
     {orders.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Delivery</th><th>Zone</th><th>Total</th><th>Status</th></tr></thead><tbody>{orders.map((order) => <tr key={order.id}>
       <td><Link className="admin-text-action" href={`/admin/orders/${order.id}`}>#{order.order_number}</Link></td>
-      <td><strong>{order.customer_name}</strong><small className="admin-cell-note">{order.phone}</small></td>
+      <td><strong>{order.customer_name}</strong><small className="admin-cell-note">{order.phone}</small>{order.is_gift && <small className="admin-cell-note">Gift for {order.recipient_name}</small>}</td>
       <td>{formatDeliveryDate(order.delivery_date)}<small className="admin-cell-note">{order.slot_label_snapshot}</small></td>
       <td>{order.zone_name_snapshot}</td><td className="admin-price">{lkr(order.grand_total_minor)}</td>
-      <td><span className={`admin-order-badge admin-order-badge--${order.order_status}`}>{ORDER_STATUS_LABELS[order.order_status as OrderStatus]}</span></td>
+      <td><span className={`admin-order-badge admin-order-badge--${order.order_status}`}>{ORDER_STATUS_LABELS[order.order_status as OrderStatus]}</span>{order.payment_status === "refund_due" && <small className="admin-cell-note">Refund due</small>}</td>
     </tr>)}</tbody></table></div> : <div className="admin-empty"><span>✿</span><h2>No orders here</h2><p>{status === "open" && !date ? "New customer orders will appear on this page." : "No orders match these filters."}</p></div>}
     {(page > 1 || hasMore) && <nav className="admin-pagination" aria-label="Order pages">{page > 1 && <Link className="admin-text-action" href={pageHref(page - 1)}>← Previous</Link>}<span>Page {page}</span>{hasMore && <Link className="admin-text-action" href={pageHref(page + 1)}>Next →</Link>}</nav>}
   </div>;

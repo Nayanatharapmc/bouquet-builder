@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { readPayHereConfig } from "@/lib/payments/payhere";
 import type { Json } from "@/types/database.types";
 import type { BouquetSelection } from "@/components/customer/bouquet-store";
 
@@ -17,13 +18,14 @@ export type CustomerOrderState = {
   status: "idle" | "success" | "price_changed" | "error";
   message: string;
   orderNumber?: number;
+  paymentMethod?: "cod" | "online";
   quote?: CustomerQuote;
   deliveryDate?: string;
   slotLabel?: string;
 };
 export type DeliverySlot = { id: string; label: string; startTime: string; endTime: string; remaining: number };
 export type TrackedOrder = {
-  orderNumber: number; status: string; paymentStatus: string; deliveryDate: string;
+  orderNumber: number; status: string; paymentStatus: string; paymentMethod: string; isGift: boolean; recipientName: string | null; deliveryDate: string;
   slotLabel: string; zoneName: string; wrappingName: string | null; flowersTotalMinor: number; wrappingServiceChargeMinor: number;
   wrappingPriceMinor: number; serviceChargeMinor: number;
   deliveryFeeMinor: number; grandTotalMinor: number; createdAt: string;
@@ -99,6 +101,10 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
   const email = String(formData.get("email") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim();
   const cardMessage = String(formData.get("card_message") ?? "").trim();
+  const isGift = formData.get("is_gift") === "yes";
+  const recipientName = String(formData.get("recipient_name") ?? "").trim();
+  const recipientPhone = String(formData.get("recipient_phone") ?? "").replace(/[\s()-]/g, "");
+  const paymentMethod = formData.get("payment_method") === "online" ? "online" : "cod";
   const idempotencyKey = String(formData.get("idempotency_key") ?? "");
   const trackingToken = String(formData.get("tracking_token") ?? "");
   const expectedTotal = Number(formData.get("expected_total_minor"));
@@ -110,6 +116,15 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
   if (customerName.length < 2 || customerName.length > 120 || address.length < 8 || address.length > 500 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !/^\+?[0-9]{9,15}$/.test(phone) || cardMessage.length > 300) {
     return { ...emptyOrderState, status: "error", message: "Check your name, phone, email, and delivery address." };
   }
+  if (isGift && (recipientName.length < 2 || recipientName.length > 120 || !/^\+?[0-9]{9,15}$/.test(recipientPhone))) {
+    return { ...emptyOrderState, status: "error", message: "Add the name and phone number of the person receiving the flowers." };
+  }
+  if (isGift && paymentMethod !== "online") {
+    return { ...emptyOrderState, status: "error", message: "Gifts are paid online, so the person receiving the flowers is never asked to pay." };
+  }
+  if (paymentMethod === "online" && !readPayHereConfig(process.env)) {
+    return { ...emptyOrderState, status: "error", message: "Online payment isn’t available right now. Please try again later." };
+  }
 
   try {
     const supabase = await createSupabaseServerClient();
@@ -119,7 +134,8 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
       p_slot_id: slotId, p_customer_name: customerName, p_phone: phone,
       p_email: email, p_address: address, p_card_message: cardMessage || null,
       p_idempotency_key: idempotencyKey, p_tracking_token: trackingToken,
-      p_expected_total_minor: expectedTotal,
+      p_expected_total_minor: expectedTotal, p_payment_method: paymentMethod, p_is_gift: isGift,
+      p_recipient_name: isGift ? recipientName : null, p_recipient_phone: isGift ? recipientPhone : null,
     });
     if (error) {
       console.error("Order placement failed", error);
@@ -134,7 +150,7 @@ export async function placeCustomerOrderAction(_previous: CustomerOrderState, fo
       return { ...emptyOrderState, status: "error", message: typeof result?.message === "string" ? result.message : "We couldn’t place your order. Please try again." };
     }
     const savedQuote = result.quote === undefined ? null : asRecord(result.quote);
-    return { status: "success", message: "Your bouquet is on its way to being made.", orderNumber: Number(result.orderNumber), deliveryDate: String(result.deliveryDate), slotLabel: String(result.slotLabel), ...(savedQuote ? { quote: savedQuote as unknown as CustomerQuote } : {}) };
+    return { status: "success", message: "Your bouquet is on its way to being made.", orderNumber: Number(result.orderNumber), paymentMethod: result.paymentMethod === "online" ? "online" : "cod", deliveryDate: String(result.deliveryDate), slotLabel: String(result.slotLabel), ...(savedQuote ? { quote: savedQuote as unknown as CustomerQuote } : {}) };
   } catch (error) {
     console.error("Order placement failed", error);
     return { ...emptyOrderState, status: "error", message: "We couldn’t place your order just now. Your bouquet is saved here; please try again." };

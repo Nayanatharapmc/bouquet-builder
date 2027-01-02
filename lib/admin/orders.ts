@@ -7,8 +7,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const ORDERS_PAGE_SIZE = 50;
 export type OrderStatusFilter = OrderStatus | "open" | "all";
 
-const LIST_COLUMNS = "id, order_number, customer_name, phone, zone_name_snapshot, delivery_date, slot_label_snapshot, grand_total_minor, order_status" as const;
-const DETAIL_COLUMNS = "id, order_number, customer_name, phone, email, address, zone_name_snapshot, delivery_date, slot_label_snapshot, card_message, order_note, wrapping_name_snapshot, wrapping_price_minor, service_charge_minor, flowers_total_minor, delivery_fee_minor, grand_total_minor, payment_method, payment_status, order_status, created_at" as const;
+const LIST_COLUMNS = "id, order_number, customer_name, phone, zone_name_snapshot, delivery_date, slot_label_snapshot, grand_total_minor, order_status, payment_status, is_gift, recipient_name" as const;
+const DETAIL_COLUMNS = "id, order_number, customer_name, phone, email, address, zone_name_snapshot, delivery_date, slot_label_snapshot, card_message, order_note, wrapping_name_snapshot, wrapping_price_minor, service_charge_minor, flowers_total_minor, delivery_fee_minor, grand_total_minor, payment_method, payment_status, order_status, is_gift, recipient_name, recipient_phone, created_at" as const;
 
 export async function getAdminOrders({ status, date, page }: { status: OrderStatusFilter; date: string | null; page: number }) {
   await requireAdmin();

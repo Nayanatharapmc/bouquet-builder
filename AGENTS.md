@@ -26,7 +26,9 @@ Business Rules
 - Calculate totals using actual database prices.
 - Do not trust client-side pricing.
 - Support optional customer budgets.
-- Use cash on delivery for the MVP.
+- Accept cash on delivery and online payment (PayHere).
+- Gifts to another person must be paid online, never on delivery.
+- Mark an order paid only from a verified PayHere notification.
 - Preserve order price snapshots.
 - Support delivery zones and time slots.
 

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, useSyncExter
 
 export type BouquetSelection = { flowerId: string; quantity: number };
 export type CustomerDetails = { name: string; phone: string; email: string; address: string };
+export type GiftDetails = { isGift: boolean; recipientName: string; recipientPhone: string };
 export type BouquetState = {
   items: BouquetSelection[];
   budgetMinor: number | null;
@@ -13,6 +14,7 @@ export type BouquetState = {
   deliveryDate: string;
   slotId: string;
   details: CustomerDetails | null;
+  gift: GiftDetails;
 };
 type SavedCart = Pick<BouquetState, "items" | "budgetMinor" | "wrappingId" | "zoneId" | "deliveryDate" | "slotId">;
 type BouquetStoreValue = {
@@ -25,12 +27,14 @@ type BouquetStoreValue = {
   setCardMessage: (message: string) => void;
   setDelivery: (values: Partial<Pick<BouquetState, "zoneId" | "deliveryDate" | "slotId">>) => void;
   setDetails: (details: CustomerDetails) => void;
+  setGift: (gift: GiftDetails) => void;
   clearCart: () => void;
   clearOrder: () => void;
 };
 
 const emptySavedCart: SavedCart = { items: [], budgetMinor: null, wrappingId: null, zoneId: "", deliveryDate: "", slotId: "" };
-const emptyVolatileState = { cardMessage: "", details: null as CustomerDetails | null };
+const emptyGift: GiftDetails = { isGift: false, recipientName: "", recipientPhone: "" };
+const emptyVolatileState = { cardMessage: "", details: null as CustomerDetails | null, gift: emptyGift };
 const StoreContext = createContext<BouquetStoreValue | null>(null);
 const CART_STORAGE_KEY = "bouquet-builder-cart-v1";
 const CART_EVENT = "bouquet-builder-cart-change";
@@ -88,6 +92,7 @@ export function BouquetStoreProvider({ children }: { children: ReactNode }) {
   const setCardMessage = useCallback((cardMessage: string) => setVolatile((current) => ({ ...current, cardMessage })), []);
   const setDelivery = useCallback((values: Partial<Pick<BouquetState, "zoneId" | "deliveryDate" | "slotId">>) => updateSavedCart((current) => ({ ...current, ...values })), []);
   const setDetails = useCallback((details: CustomerDetails) => setVolatile((current) => ({ ...current, details })), []);
+  const setGift = useCallback((gift: GiftDetails) => setVolatile((current) => ({ ...current, gift })), []);
   const clearCart = useCallback(() => {
     updateSavedCart(() => emptySavedCart);
     setVolatile(emptyVolatileState);
@@ -97,8 +102,8 @@ export function BouquetStoreProvider({ children }: { children: ReactNode }) {
     clearCart();
     window.sessionStorage.removeItem("bouquet-builder-last-order-v1");
   }, [clearCart]);
-  const value = useMemo(() => ({ state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder }),
-    [state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, clearCart, clearOrder]);
+  const value = useMemo(() => ({ state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, setGift, clearCart, clearOrder }),
+    [state, hydrated, setQuantity, setItems, setBudget, setWrapping, setCardMessage, setDelivery, setDetails, setGift, clearCart, clearOrder]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
