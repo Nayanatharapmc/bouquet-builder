@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getBankTransferAction } from "@/app/payment-actions";
 import { BankTransferScreen } from "@/components/customer/bank-transfer-screen";
 import { CustomerPageLoading } from "@/components/customer/page-loading";
@@ -14,6 +15,8 @@ export default function BankTransferPage({ params }: { params: Promise<{ token: 
 
 async function BankTransferContent({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  // Payment status must be read for each visit, never while prerendering.
+  await connection();
   const transfer = await getBankTransferAction(token);
   if (transfer === null || transfer === "unavailable") return <section className="customer-page"><div className="customer-notice" role="alert">
     <h1>{transfer ? "We couldn’t load your order." : "We couldn’t find that order."}</h1><p>{transfer ? "Please refresh in a moment." : "Check that you opened the whole link."}</p></div></section>;
