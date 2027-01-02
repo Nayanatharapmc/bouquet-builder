@@ -57,6 +57,7 @@ function refreshCatalogue() {
   revalidatePath("/admin/zones");
   revalidatePath("/admin/wrapping");
   revalidatePath("/admin/bouquets");
+  revalidatePath("/admin/time-slots");
   revalidatePath("/bouquets");
   revalidatePath("/flowers");
   revalidatePath("/");
@@ -125,7 +126,7 @@ export async function updateFlowerAction(id: string, _previous: AdminActionState
 }
 
 export async function toggleCatalogueStatusAction(
-  kind: "flower" | "zone" | "wrapping" | "ready-bouquet",
+  kind: "flower" | "zone" | "wrapping" | "ready-bouquet" | "slot",
   id: string,
   targetActive: boolean,
   version: number | null,
@@ -149,6 +150,9 @@ export async function toggleCatalogueStatusAction(
   } else if (kind === "wrapping") {
     result = await supabase.from("wrapping_options").update({ is_active: targetActive })
       .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
+  } else if (kind === "slot") {
+    result = await supabase.from("time_slots").update({ is_active: targetActive })
+      .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
   } else {
     result = await supabase.from("ready_made_bouquets").update({ is_active: targetActive })
       .eq("id", id).eq("is_active", !targetActive).select("id").maybeSingle();
@@ -161,7 +165,7 @@ export async function toggleCatalogueStatusAction(
 }
 
 export async function deleteCatalogueItemAction(
-  kind: "flower" | "zone" | "wrapping" | "ready-bouquet",
+  kind: "flower" | "zone" | "wrapping" | "ready-bouquet" | "slot",
   id: string,
   _previous: AdminActionState,
   _formData: FormData,
@@ -171,7 +175,7 @@ export async function deleteCatalogueItemAction(
   await requireAdmin();
   if (!UUID_PATTERN.test(id)) return INVALID;
   const supabase = await createSupabaseServerClient();
-  const table = kind === "flower" ? "flowers" : kind === "zone" ? "delivery_zones" : kind === "wrapping" ? "wrapping_options" : "ready_made_bouquets";
+  const table = kind === "flower" ? "flowers" : kind === "zone" ? "delivery_zones" : kind === "wrapping" ? "wrapping_options" : kind === "slot" ? "time_slots" : "ready_made_bouquets";
   const { data, error } = await supabase.from(table).delete().eq("id", id).select("id").maybeSingle();
 
   if (error) {
