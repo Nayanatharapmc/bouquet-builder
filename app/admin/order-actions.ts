@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import type { AdminActionState } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/admin/auth";
+import { sendDueEmails } from "@/lib/email/outbox";
 import { isOrderStatus, ORDER_STATUS_LABELS, type OrderStatus } from "@/lib/orders/status";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,6 +27,7 @@ export async function reviewBankTransferAction(id: string, receiptPath: string, 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/shopping-list");
+  if (approve) after(sendDueEmails);
   return { status: "success", message: approve ? "Payment confirmed." : "The customer’s payment page now asks for another receipt." };
 }
 

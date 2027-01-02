@@ -428,7 +428,7 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-order-card--wide{grid-column:1/-1}
 .admin-order-card h2,.admin-list-title{font:400 22px var(--font-editorial);margin:0 0 14px}
 .admin-order-card h3{font-size:13px;margin:20px 0 5px}
-.admin-order-card dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;margin:0}
+.admin-order-card dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;margin:0}
 .admin-order-card dt{color:var(--muted)}
 .admin-order-card dd{margin:0;overflow-wrap:anywhere}
 .admin-order-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}

@@ -36,7 +36,7 @@ function PaymentPending({ order }: { order: TrackedOrder }) {
 
 function TrackButton() { const { pending } = useFormStatus(); return <button className="button button--primary" type="submit" disabled={pending}>{pending ? "Looking up order…" : "Find my order"}</button>; }
 
-function OrderDetails({ order }: { order: TrackedOrder }) {
+export function OrderDetails({ order }: { order: TrackedOrder }) {
   const currentIndex = steps.indexOf(order.status as typeof steps[number]);
   return <section className="tracked-order" aria-live="polite">
     <div className="tracked-order__heading"><div><span className="eyebrow">ORDER #{order.orderNumber}</span><h2>{titles[order.status] ?? "Order update"}</h2></div><span className="tracked-order__status">{titles[order.status] ?? order.status}</span></div>

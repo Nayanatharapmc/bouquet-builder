@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { countReceiptsToCheck, getAdminOrders, type OrderStatusFilter } from "@/lib/admin/orders";
+import { sendDueEmails } from "@/lib/email/outbox";
 import { formatDeliveryDate, isIsoDate } from "@/lib/orders/dates";
 import { isOrderStatus, ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderStatus } from "@/lib/orders/status";
 
@@ -11,6 +13,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const date = isIsoDate(params.date) ? params.date : null;
   const page = typeof params.page === "string" && /^[1-9]\d{0,4}$/.test(params.page) ? Number(params.page) : 1;
   const [{ orders, hasMore }, receipts] = await Promise.all([getAdminOrders({ status, date, page }), countReceiptsToCheck()]);
+  // Opening this page also retries emails that failed earlier.
+  after(sendDueEmails);
   const pageHref = (target: number) => `/admin/orders?${new URLSearchParams({ status, ...(date ? { date } : {}), page: String(target) })}`;
 
   return <div className="admin-page">

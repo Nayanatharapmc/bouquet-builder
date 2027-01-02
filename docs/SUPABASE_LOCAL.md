@@ -17,7 +17,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 
 For a hosted project, use the Project URL and publishable key from the Supabase dashboard. For local development, `npx supabase status` shows the API URL and local anon key; the legacy local anon key is accepted in the publishable-key variable. Restart Next.js after changing `.env.local`.
 
-These are public client credentials. Do not put a Supabase service-role/secret key in a `NEXT_PUBLIC_` variable or in the browser client. Only online payments need a secret key, kept on the server.
+These are public client credentials. Do not put a Supabase service-role/secret key in a `NEXT_PUBLIC_` variable or in the browser client. Only online payments and order emails need a secret key, kept on the server.
 
 ## Run the local database
 
@@ -87,7 +87,7 @@ Add the account under **Admin → Order settings → Bank transfer**. No environ
 
 ## Online payments and gifts
 
-PayHere stays hidden until all of these server-only values are set: `PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`, `SUPABASE_SECRET_KEY` and `SITE_URL`. `PAYHERE_MODE` is `sandbox` unless set to `live`. The secret key is the one exception to the no-service-role rule above: it is used only by `app/api/payments/payhere/notify` to record payments.
+PayHere stays hidden until all of these server-only values are set: `PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`, `SUPABASE_SECRET_KEY` and `SITE_URL`. `PAYHERE_MODE` is `sandbox` unless set to `live`. The secret key is the one exception to the no-service-role rule above: it is used only to record payments and to send order emails.
 
 1. Create a [PayHere sandbox account](https://sandbox.payhere.lk/merchant/sign-up), add your site's domain under Integrations, and copy the Merchant ID and that domain's Merchant Secret.
 2. PayHere must be able to reach `SITE_URL/api/payments/payhere/notify`, so test payments on a public staging site. On `localhost` an order stays at "Waiting for your payment".
@@ -96,6 +96,15 @@ PayHere stays hidden until all of these server-only values are set: `PAYHERE_MER
 An online order holds its slot and stems for 15 minutes and becomes `received` only after a correctly signed notification. Cancelling a paid order marks it `refund_due`; refund it in the PayHere portal, then record that on the order page. `payment_events` keeps every notification, including second payments and wrong amounts that need checking by hand.
 
 Run `npm test` for the signature and amount checks, and `npx supabase test db` for the payment rules.
+
+## Order confirmation emails
+
+Emails stay off until `RESEND_API_KEY`, `EMAIL_FROM`, `SUPABASE_SECRET_KEY` and `SITE_URL` are all set. Orders placed while emails are off never get one later.
+
+1. Create a [Resend](https://resend.com) account and [verify your domain](https://resend.com/domains). Until then, `onboarding@resend.dev` can send only to your own Resend account address.
+2. The free plan allows [100 emails a day and 3,000 a month](https://resend.com/docs/knowledge-base/account-quotas-and-limits).
+
+A cash order is emailed when it is placed, and an online order when its payment is confirmed. A failed email is tried up to six times over two days, whenever another order arrives or an admin opens the orders page. The order page shows whether the email was sent.
 
 ## Hosted project
 
