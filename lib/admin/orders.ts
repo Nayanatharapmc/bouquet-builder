@@ -1,0 +1,57 @@
+import "server-only";
+
+import { requireAdmin } from "@/lib/admin/auth";
+import { OPEN_ORDER_STATUSES, type OrderStatus } from "@/lib/orders/status";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const ORDERS_PAGE_SIZE = 50;
+export type OrderStatusFilter = OrderStatus | "open" | "all";
+
+const LIST_COLUMNS = "id, order_number, customer_name, phone, zone_name_snapshot, delivery_date, slot_label_snapshot, grand_total_minor, order_status" as const;
+const DETAIL_COLUMNS = "id, order_number, customer_name, phone, email, address, zone_name_snapshot, delivery_date, slot_label_snapshot, card_message, order_note, wrapping_name_snapshot, wrapping_price_minor, service_charge_minor, flowers_total_minor, delivery_fee_minor, grand_total_minor, payment_method, payment_status, order_status, created_at" as const;
+
+export async function getAdminOrders({ status, date, page }: { status: OrderStatusFilter; date: string | null; page: number }) {
+  await requireAdmin();
+  const db = await createSupabaseServerClient();
+  let query = db.from("orders").select(LIST_COLUMNS);
+  if (status === "open") query = query.in("order_status", OPEN_ORDER_STATUSES);
+  else if (status !== "all") query = query.eq("order_status", status);
+  if (date) query = query.eq("delivery_date", date);
+  const from = (page - 1) * ORDERS_PAGE_SIZE;
+  // Open orders show the most urgent first. One extra row reveals a next page.
+  const { data, error } = await query
+    .order("delivery_date", { ascending: status === "open" })
+    .order("order_number", { ascending: status === "open" })
+    .range(from, from + ORDERS_PAGE_SIZE);
+  if (error) {
+    console.error("Admin orders query failed", error);
+    throw new Error("Orders could not be loaded. Please try again.");
+  }
+  return { orders: data.slice(0, ORDERS_PAGE_SIZE), hasMore: data.length > ORDERS_PAGE_SIZE };
+}
+
+export async function getAdminOrder(id: string) {
+  await requireAdmin();
+  const db = await createSupabaseServerClient();
+  const [order, items] = await Promise.all([
+    db.from("orders").select(DETAIL_COLUMNS).eq("id", id).maybeSingle(),
+    db.from("order_items").select("id, flower_name_snapshot, flower_colour_snapshot, quantity, unit_price_minor, line_total_minor").eq("order_id", id).order("flower_name_snapshot"),
+  ]);
+  const error = order.error ?? items.error;
+  if (error) {
+    console.error("Admin order query failed", error);
+    throw new Error("The order could not be loaded. Please try again.");
+  }
+  return order.data ? { ...order.data, items: items.data ?? [] } : null;
+}
+
+export async function getShoppingList(date: string) {
+  await requireAdmin();
+  const db = await createSupabaseServerClient();
+  const { data, error } = await db.rpc("admin_shopping_list", { p_delivery_date: date });
+  if (error) {
+    console.error("Shopping list query failed", error);
+    throw new Error("The shopping list could not be loaded. Please try again.");
+  }
+  return data;
+}

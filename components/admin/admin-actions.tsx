@@ -33,7 +33,7 @@ export function AdminSubmitButton({ children }: { children: ReactNode }) {
   return <button className="button button--primary" type="submit" disabled={pending}>{pending ? "Saving…" : children}</button>;
 }
 
-export function StatusToggle({ kind, id, active, version = null, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet"; id: string; active: boolean; version?: number | null; label: string }) {
+export function StatusToggle({ kind, id, active, version = null, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet" | "slot"; id: string; active: boolean; version?: number | null; label: string }) {
   const desired = !active;
   const action = toggleCatalogueStatusAction.bind(null, kind, id, desired, version);
   const [state, formAction, pending] = useActionState(action, idle);
@@ -45,7 +45,7 @@ export function StatusToggle({ kind, id, active, version = null, label }: { kind
   </div>;
 }
 
-export function DeleteButton({ kind, id, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet"; id: string; label: string }) {
+export function DeleteButton({ kind, id, label }: { kind: "flower" | "zone" | "wrapping" | "ready-bouquet" | "slot"; id: string; label: string }) {
   const action = deleteCatalogueItemAction.bind(null, kind, id);
   const [state, formAction, pending] = useActionState(action, idle);
   function confirmDelete(event: FormEvent<HTMLFormElement>) {

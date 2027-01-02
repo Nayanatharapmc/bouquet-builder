@@ -113,6 +113,9 @@ export type Database = {
       place_bouquet_order: { Args: { p_items: Json; p_wrapping_id: string | null; p_zone_id: string; p_delivery_date: string; p_slot_id: string; p_customer_name: string; p_phone: string; p_email: string; p_address: string; p_card_message: string | null; p_idempotency_key: string; p_tracking_token: string; p_expected_total_minor: number }; Returns: Json };
       track_order_by_number: { Args: { p_order_number: number; p_phone: string }; Returns: Json };
       track_order_by_token: { Args: { p_tracking_token: string }; Returns: Json };
+      admin_set_order_status: { Args: { p_order_id: string; p_expected_status: string; p_new_status: string }; Returns: Json };
+      admin_save_settings: { Args: { p_daily_order_limit: number; p_day_before_cutoff: string; p_service_charge_mode: string; p_service_charge_value: number; p_expected_updated_at: string | null }; Returns: Json };
+      admin_shopping_list: { Args: { p_delivery_date: string }; Returns: Array<{ flower_name: string; flower_colour: string | null; flower_type: string | null; total_stems: number; stems_to_buy: number; order_count: number }> };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

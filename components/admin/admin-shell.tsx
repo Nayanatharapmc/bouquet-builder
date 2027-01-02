@@ -4,10 +4,14 @@ import { signOutAdminAction } from "@/app/admin/auth-actions";
 
 const sections = [
   { href: "/admin", label: "Overview", icon: "⌂" },
+  { href: "/admin/orders", label: "Orders", icon: "☰" },
+  { href: "/admin/shopping-list", label: "Shopping list", icon: "✓" },
   { href: "/admin/flowers", label: "Flowers & prices", icon: "✿" },
   { href: "/admin/zones", label: "Delivery zones", icon: "⌖" },
+  { href: "/admin/time-slots", label: "Time slots", icon: "◷" },
   { href: "/admin/wrapping", label: "Wrapping styles", icon: "◇" },
   { href: "/admin/bouquets", label: "Ready-made bouquets", icon: "✿" },
+  { href: "/admin/settings", label: "Order settings", icon: "⚙" },
 ];
 
 export function AdminShell({ email, children }: { email: string; children: ReactNode }) {
