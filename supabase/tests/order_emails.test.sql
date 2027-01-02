@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(19);
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, created_at, updated_at) values
   ('70000000-0000-4000-8000-000000000001', 'email-founder@test.invalid', 'authenticated', 'authenticated', '', now(), now(), now()),
   ('70000000-0000-4000-8000-000000000002', 'email-member@test.invalid', 'authenticated', 'authenticated', '', now(), now(), now());
@@ -52,5 +52,9 @@ update public.email_outbox set status = 'failed', next_attempt_at = now(), attem
 select is(public.claim_order_emails(5), '[]'::jsonb, 'sending stops after six tries');
 update public.email_outbox set attempts = 1, created_at = now() - interval '3 days';
 select is(public.claim_order_emails(5), '[]'::jsonb, 'old emails are not sent late');
+update public.orders set paid_at = now() where id = '70000000-0000-4000-8000-000000000012';
+select set_config('test.claim', public.claim_order_emails(5)::text, true);
+select is(jsonb_array_length(current_setting('test.claim')::jsonb), 1, 'an order paid late still gets its email');
+select is(current_setting('test.claim')::jsonb->0->>'paidOnline', 'true', 'an order paid in advance is not asked for cash');
 select * from finish();
 rollback;

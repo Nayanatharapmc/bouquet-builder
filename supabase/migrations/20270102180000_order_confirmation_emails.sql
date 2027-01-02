@@ -22,6 +22,7 @@ returns void language sql security definer set search_path = '' as $$
 $$;
 
 -- Hands due emails to one caller at a time. Unpaid and cancelled orders wait.
+-- The two days run from payment when there is one, as it can be confirmed late.
 -- An email stuck in sending for 10 minutes was interrupted, so it is due again.
 create function public.claim_order_emails(p_limit integer)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -31,7 +32,7 @@ begin
   with due as (
     select e.id from public.email_outbox e join public.orders o on o.id = e.order_id
     where o.order_status not in ('awaiting_payment', 'cancelled')
-      and e.created_at > now() - interval '2 days' and e.attempts < 6
+      and greatest(e.created_at, o.paid_at) > now() - interval '2 days' and e.attempts < 6
       and ((e.status in ('pending', 'failed') and e.next_attempt_at <= now())
         or (e.status = 'sending' and e.updated_at < now() - interval '10 minutes'))
     order by e.created_at limit least(greatest(p_limit, 1), 20)
@@ -48,7 +49,7 @@ begin
     'slotLabel', o.slot_label_snapshot, 'zoneName', o.zone_name_snapshot,
     'wrappingName', o.wrapping_name_snapshot, 'wrappingPriceMinor', o.wrapping_price_minor,
     'serviceChargeMinor', o.service_charge_minor, 'deliveryFeeMinor', o.delivery_fee_minor,
-    'grandTotalMinor', o.grand_total_minor, 'paidOnline', o.payment_method = 'online',
+    'grandTotalMinor', o.grand_total_minor, 'paidOnline', o.payment_method <> 'cod',
     'items', (select coalesce(jsonb_agg(jsonb_build_object('name', i.flower_name_snapshot,
       'quantity', i.quantity, 'lineTotalMinor', i.line_total_minor) order by i.flower_name_snapshot), '[]'::jsonb)
       from public.order_items i where i.order_id = o.id))), '[]'::jsonb)
